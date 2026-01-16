@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 2: Financial Data Pipeline</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 { color: #d97706; font-size: 2.2rem; margin-bottom: 15px; }
+        h2 { color: #2d3748; font-size: 1.5rem; margin-bottom: 20px; border-bottom: 3px solid #f59e0b; padding-bottom: 10px; }
+        h3 { color: #4a5568; margin: 20px 0 10px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        .architecture {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .flow-box {
+            background: white;
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+        .flow-arrow { font-size: 1.5rem; color: #f59e0b; }
+        .highlight-box {
+            background: #fef3c7;
+            border-left: 5px solid #f59e0b;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="section">
+            <h1>Project 2: Financial Data Pipeline</h1>
+            <p>Real-time stock data ingestion, market analysis, and portfolio reporting system with strict SLAs.</p>
+            
+            <div class="architecture">
+                <h3>Architecture Overview</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box">Stock APIs<br>(Yahoo, Alpha Vantage)</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Real-time<br>Ingestion</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">TimescaleDB</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Analytics</div>
+                </div>
+                <div class="flow-diagram">
+                    <div class="flow-box">Market Data</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Risk Calc</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Portfolio<br>Reports</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Alerts</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Features</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Real-time stock price ingestion (every 5 minutes during market hours)</li>
+                    <li>Historical data backfill capabilities</li>
+                    <li>Portfolio performance calculations</li>
+                    <li>Risk metrics (VaR, Sharpe Ratio, Beta)</li>
+                    <li>Price alerts and notifications</li>
+                    <li>Regulatory compliance reporting</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>DAG Structure</h2>
+            <div class="code-block">
+<pre>
+# Market hours DAG (every 5 min, 9:30 AM - 4 PM ET)
+@dag(schedule="*/5 9-16 * * 1-5", ...)
+def stock_price_ingestion():
+    fetch_prices() >> validate_prices() >> store_prices()
+
+# Daily analysis DAG (after market close)
+@dag(schedule="0 17 * * 1-5", ...)
+def daily_market_analysis():
+    calculate_daily_metrics()
+    calculate_portfolio_performance()
+    generate_risk_report()
+    check_price_alerts()
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Files in This Project</h2>
+            <ul style="margin-left: 20px;">
+                <li><strong>financial_pipeline_dag.py</strong> - Main DAG file</li>
+                <li><strong>README.md</strong> - Project documentation</li>
+            </ul>
+            
+            <div class="nav-buttons">
+                <a href="../01-ecommerce-etl/index.html" class="btn btn-secondary">← Previous: E-Commerce</a>
+                <a href="../03-healthcare-analytics/index.html" class="btn">Next: Healthcare →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+</body>
+</html>

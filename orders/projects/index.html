@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real-World Airflow Projects</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #1e3a8a 0%, #7c3aed 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        h1 { 
+            color: #1e3a8a; 
+            font-size: 2.5rem; 
+            margin-bottom: 15px;
+        }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 25px; text-align: center; }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+        }
+        .project-card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-top: 5px solid;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        .project-card.ecommerce { border-color: #10b981; }
+        .project-card.finance { border-color: #f59e0b; }
+        .project-card.healthcare { border-color: #ef4444; }
+        .project-card.social { border-color: #3b82f6; }
+        .project-card.iot { border-color: #8b5cf6; }
+        .project-card.ml { border-color: #ec4899; }
+        .project-card.warehouse { border-color: #06b6d4; }
+        .project-card.logs { border-color: #84cc16; }
+        .project-card h3 { font-size: 1.3rem; margin-bottom: 10px; }
+        .project-card p { color: #718096; margin-bottom: 15px; }
+        .tech-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .tech-tag {
+            background: #f1f5f9;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        .domain-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            margin-bottom: 10px;
+        }
+        .domain-badge.ecommerce { background: #d1fae5; color: #059669; }
+        .domain-badge.finance { background: #fef3c7; color: #d97706; }
+        .domain-badge.healthcare { background: #fee2e2; color: #dc2626; }
+        .domain-badge.social { background: #dbeafe; color: #2563eb; }
+        .domain-badge.iot { background: #ede9fe; color: #7c3aed; }
+        .domain-badge.ml { background: #fce7f3; color: #db2777; }
+        .domain-badge.warehouse { background: #cffafe; color: #0891b2; }
+        .domain-badge.logs { background: #ecfccb; color: #65a30d; }
+        footer { text-align: center; padding: 30px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Real-World Airflow Projects</h1>
+            <p class="subtitle">Production-ready projects across different domains</p>
+        </header>
+
+        <section class="section">
+            <h2>Project Portfolio</h2>
+            
+            <div class="projects-grid">
+                <a href="01-ecommerce-etl/index.html" class="project-card ecommerce">
+                    <span class="domain-badge ecommerce">E-Commerce</span>
+                    <h3>E-Commerce ETL Pipeline</h3>
+                    <p>Complete ETL pipeline for processing orders, inventory, and customer data from multiple sources.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">PostgreSQL</span>
+                        <span class="tech-tag">S3</span>
+                        <span class="tech-tag">Snowflake</span>
+                        <span class="tech-tag">TaskFlow</span>
+                    </div>
+                </a>
+
+                <a href="02-financial-data-pipeline/index.html" class="project-card finance">
+                    <span class="domain-badge finance">Finance</span>
+                    <h3>Financial Data Pipeline</h3>
+                    <p>Real-time stock data ingestion, market analysis, and portfolio reporting system.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">REST API</span>
+                        <span class="tech-tag">TimescaleDB</span>
+                        <span class="tech-tag">Alerts</span>
+                        <span class="tech-tag">SLAs</span>
+                    </div>
+                </a>
+
+                <a href="03-healthcare-analytics/index.html" class="project-card healthcare">
+                    <span class="domain-badge healthcare">Healthcare</span>
+                    <h3>Healthcare Analytics Platform</h3>
+                    <p>Patient data processing, clinical analytics, and compliance reporting with HIPAA considerations.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">HL7/FHIR</span>
+                        <span class="tech-tag">Encryption</span>
+                        <span class="tech-tag">Audit Logs</span>
+                        <span class="tech-tag">Redshift</span>
+                    </div>
+                </a>
+
+                <a href="04-social-media-analytics/index.html" class="project-card social">
+                    <span class="domain-badge social">Social Media</span>
+                    <h3>Social Media Analytics</h3>
+                    <p>Multi-platform social data collection, sentiment analysis, and engagement metrics.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Twitter API</span>
+                        <span class="tech-tag">NLP</span>
+                        <span class="tech-tag">BigQuery</span>
+                        <span class="tech-tag">Dashboards</span>
+                    </div>
+                </a>
+
+                <a href="05-iot-data-processing/index.html" class="project-card iot">
+                    <span class="domain-badge iot">IoT</span>
+                    <h3>IoT Data Processing</h3>
+                    <p>Sensor data ingestion, anomaly detection, and device monitoring at scale.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Kafka</span>
+                        <span class="tech-tag">InfluxDB</span>
+                        <span class="tech-tag">Sensors</span>
+                        <span class="tech-tag">Alerts</span>
+                    </div>
+                </a>
+
+                <a href="06-ml-model-pipeline/index.html" class="project-card ml">
+                    <span class="domain-badge ml">ML/AI</span>
+                    <h3>ML Model Pipeline</h3>
+                    <p>End-to-end machine learning pipeline with training, validation, and deployment.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">MLflow</span>
+                        <span class="tech-tag">SageMaker</span>
+                        <span class="tech-tag">Feature Store</span>
+                        <span class="tech-tag">A/B Testing</span>
+                    </div>
+                </a>
+
+                <a href="07-data-warehouse-sync/index.html" class="project-card warehouse">
+                    <span class="domain-badge warehouse">Data Warehouse</span>
+                    <h3>Data Warehouse Sync</h3>
+                    <p>Multi-source data synchronization to centralized data warehouse with CDC.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">CDC</span>
+                        <span class="tech-tag">dbt</span>
+                        <span class="tech-tag">Snowflake</span>
+                        <span class="tech-tag">Quality Checks</span>
+                    </div>
+                </a>
+
+                <a href="08-log-analytics/index.html" class="project-card logs">
+                    <span class="domain-badge logs">DevOps</span>
+                    <h3>Log Analytics Pipeline</h3>
+                    <p>Centralized log collection, parsing, and alerting for distributed systems.</p>
+                    <div class="tech-tags">
+                        <span class="tech-tag">Elasticsearch</span>
+                        <span class="tech-tag">Logstash</span>
+                        <span class="tech-tag">Parsing</span>
+                        <span class="tech-tag">Alerting</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <footer>
+            <p><a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+</body>
+</html>

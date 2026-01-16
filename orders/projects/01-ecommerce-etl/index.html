@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 1: E-Commerce ETL Pipeline</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 { color: #059669; font-size: 2.2rem; margin-bottom: 15px; }
+        h2 { color: #2d3748; font-size: 1.5rem; margin-bottom: 20px; border-bottom: 3px solid #10b981; padding-bottom: 10px; }
+        h3 { color: #4a5568; margin: 20px 0 10px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        .architecture {
+            background: #f0fdf4;
+            border: 2px solid #10b981;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .flow-box {
+            background: white;
+            border: 2px solid #10b981;
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+        .flow-arrow { font-size: 1.5rem; color: #10b981; }
+        .highlight-box {
+            background: #ecfdf5;
+            border-left: 5px solid #10b981;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="section">
+            <h1>Project 1: E-Commerce ETL Pipeline</h1>
+            <p>A complete ETL pipeline for processing e-commerce data including orders, inventory, customers, and products.</p>
+            
+            <div class="architecture">
+                <h3>Architecture Overview</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box">PostgreSQL<br>(Orders)</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Extract</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Transform</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Snowflake<br>(Warehouse)</div>
+                </div>
+                <div class="flow-diagram">
+                    <div class="flow-box">REST API<br>(Inventory)</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">S3 Staging</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Quality Checks</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Analytics<br>(Dashboard)</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Features</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Multi-source data extraction (PostgreSQL, REST API, S3)</li>
+                    <li>Data quality validation at each stage</li>
+                    <li>Incremental loading with change data capture</li>
+                    <li>Automated retry and error handling</li>
+                    <li>SLA monitoring and alerting</li>
+                    <li>Data lineage tracking</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>DAG Structure</h2>
+            <div class="code-block">
+<pre>
+@dag(schedule="0 2 * * *", ...)  # Daily at 2 AM
+def ecommerce_etl_pipeline():
+    
+    @task_group
+    def extract():
+        extract_orders()      # From PostgreSQL
+        extract_inventory()   # From REST API
+        extract_customers()   # From S3
+        extract_products()    # From catalog API
+    
+    @task_group
+    def transform(data):
+        clean_orders()
+        enrich_customer_data()
+        calculate_metrics()
+        validate_data_quality()
+    
+    @task_group
+    def load(transformed):
+        load_to_staging()
+        run_dbt_models()
+        load_to_warehouse()
+        update_dashboards()
+    
+    raw = extract()
+    transformed = transform(raw)
+    load(transformed)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Files in This Project</h2>
+            <ul style="margin-left: 20px;">
+                <li><strong>ecommerce_etl_dag.py</strong> - Main DAG file</li>
+                <li><strong>README.md</strong> - Project documentation</li>
+            </ul>
+            
+            <div class="nav-buttons">
+                <a href="../index.html" class="btn btn-secondary">← Back to Projects</a>
+                <a href="../02-financial-data-pipeline/index.html" class="btn">Next: Financial Pipeline →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+</body>
+</html>

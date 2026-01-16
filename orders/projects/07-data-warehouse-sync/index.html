@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project 7: Data Warehouse Sync</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h1 { color: #0891b2; font-size: 2.2rem; margin-bottom: 15px; }
+        h2 { color: #2d3748; font-size: 1.5rem; margin-bottom: 20px; border-bottom: 3px solid #06b6d4; padding-bottom: 10px; }
+        h3 { color: #4a5568; margin: 20px 0 10px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 0.9rem;
+        }
+        .architecture {
+            background: #ecfeff;
+            border: 2px solid #06b6d4;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .flow-diagram {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .flow-box {
+            background: white;
+            border: 2px solid #06b6d4;
+            border-radius: 10px;
+            padding: 15px 20px;
+            text-align: center;
+        }
+        .flow-arrow { font-size: 1.5rem; color: #06b6d4; }
+        .highlight-box {
+            background: #cffafe;
+            border-left: 5px solid #06b6d4;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        .btn {
+            background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-size: 1rem;
+        }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <section class="section">
+            <h1>Project 7: Data Warehouse Sync</h1>
+            <p>Multi-source data synchronization to centralized data warehouse with CDC and dbt transformations.</p>
+            
+            <div class="architecture">
+                <h3>Architecture Overview</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box">PostgreSQL</div>
+                    <div class="flow-box">MySQL</div>
+                    <div class="flow-box">MongoDB</div>
+                    <div class="flow-box">Salesforce</div>
+                </div>
+                <div class="flow-diagram">
+                    <span class="flow-arrow">↓ CDC</span>
+                </div>
+                <div class="flow-diagram">
+                    <div class="flow-box">Staging<br>(S3)</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">dbt<br>Transform</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">Snowflake<br>Warehouse</div>
+                    <span class="flow-arrow">→</span>
+                    <div class="flow-box">BI Tools</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Features</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Change Data Capture (CDC) for incremental loads</li>
+                    <li>Multi-source synchronization</li>
+                    <li>dbt transformations and testing</li>
+                    <li>Data quality checks at each stage</li>
+                    <li>Schema evolution handling</li>
+                    <li>Data lineage tracking</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Sync Patterns</h2>
+            <div class="code-block">
+<pre>
+# Full refresh (weekly)
+@dag(schedule="@weekly", ...)
+def full_refresh_sync():
+    truncate_staging()
+    extract_all_data()
+    load_to_staging()
+    run_dbt_full()
+
+# Incremental sync (hourly)
+@dag(schedule="@hourly", ...)
+def incremental_sync():
+    get_last_sync_timestamp()
+    extract_changes()
+    merge_to_staging()
+    run_dbt_incremental()
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="nav-buttons">
+                <a href="../06-ml-model-pipeline/index.html" class="btn btn-secondary">← Previous: ML Pipeline</a>
+                <a href="../08-log-analytics/index.html" class="btn">Next: Log Analytics →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p><a href="../../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+</body>
+</html>
