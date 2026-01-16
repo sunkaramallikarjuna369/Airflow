@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 17: Monitoring, Logging, and Alerting</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #0891b2; }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #cffafe 0%, #a5f3fc 100%);
+            border-left: 5px solid #0891b2;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .monitoring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .monitoring-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #0891b2;
+        }
+        .monitoring-card h4 { color: #0891b2; margin-bottom: 10px; }
+        .btn {
+            background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .quiz-container { background: #f7fafc; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #0891b2; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #0891b2 0%, #22d3ee 100%); border-radius: 5px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 17 of 20</div>
+            <h1>Monitoring, Logging, and Alerting</h1>
+            <p class="subtitle">Keep your DAGs running smoothly</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 85%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>Monitoring Features</h2>
+            
+            <div class="monitoring-grid">
+                <div class="monitoring-card">
+                    <h4>Task Logs</h4>
+                    <p>View detailed logs for each task execution</p>
+                </div>
+                <div class="monitoring-card">
+                    <h4>SLAs</h4>
+                    <p>Set deadlines and get alerts when missed</p>
+                </div>
+                <div class="monitoring-card">
+                    <h4>Callbacks</h4>
+                    <p>Execute functions on success/failure</p>
+                </div>
+                <div class="monitoring-card">
+                    <h4>Metrics</h4>
+                    <p>Export metrics to StatsD/Prometheus</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Callbacks</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">def</span> on_failure(context):
+    <span class="string">"""Called when task fails."""</span>
+    task = context[<span class="string">'task_instance'</span>]
+    print(f<span class="string">"Task {task.task_id} failed!"</span>)
+    <span class="comment"># Send Slack/email notification</span>
+
+<span class="keyword">def</span> on_success(context):
+    <span class="string">"""Called when task succeeds."""</span>
+    print(<span class="string">"Task completed successfully!"</span>)
+
+<span class="keyword">def</span> on_retry(context):
+    <span class="string">"""Called when task retries."""</span>
+    print(f<span class="string">"Retrying... attempt {context['ti'].try_number}"</span>)
+
+<span class="comment"># Apply to task</span>
+task = PythonOperator(
+    task_id=<span class="string">'my_task'</span>,
+    python_callable=my_func,
+    on_failure_callback=on_failure,
+    on_success_callback=on_success,
+    on_retry_callback=on_retry,
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>SLAs (Service Level Agreements)</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> datetime <span class="keyword">import</span> timedelta
+
+<span class="keyword">def</span> sla_miss_callback(dag, task_list, blocking_task_list, slas, blocking_tis):
+    <span class="string">"""Called when SLA is missed."""</span>
+    print(f<span class="string">"SLA missed for tasks: {task_list}"</span>)
+    <span class="comment"># Send alert</span>
+
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'sla_example'</span>,
+    sla_miss_callback=sla_miss_callback,
+    ...
+) <span class="keyword">as</span> dag:
+    
+    task = PythonOperator(
+        task_id=<span class="string">'critical_task'</span>,
+        python_callable=my_func,
+        sla=timedelta(hours=2),  <span class="comment"># Must complete within 2 hours</span>
+    )
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Remote Logging</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="comment"># airflow.cfg - S3 logging</span>
+[logging]
+remote_logging = True
+remote_base_log_folder = s3://my-bucket/airflow-logs
+remote_log_conn_id = aws_default
+
+<span class="comment"># GCS logging</span>
+[logging]
+remote_logging = True
+remote_base_log_folder = gs://my-bucket/airflow-logs
+remote_log_conn_id = google_cloud_default
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Metrics with StatsD</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="comment"># airflow.cfg</span>
+[metrics]
+statsd_on = True
+statsd_host = localhost
+statsd_port = 8125
+statsd_prefix = airflow
+
+<span class="comment"># Available metrics:</span>
+<span class="comment"># - dag.&lt;dag_id&gt;.&lt;task_id&gt;.duration</span>
+<span class="comment"># - dag_processing.total_parse_time</span>
+<span class="comment"># - scheduler.tasks.running</span>
+<span class="comment"># - executor.open_slots</span>
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Email Notifications</h2>
+            
+            <div class="code-block">
+<pre>
+default_args = {
+    <span class="string">'email'</span>: [<span class="string">'alerts@company.com'</span>],
+    <span class="string">'email_on_failure'</span>: <span class="keyword">True</span>,
+    <span class="string">'email_on_retry'</span>: <span class="keyword">False</span>,
+}
+
+<span class="comment"># SMTP configuration in airflow.cfg</span>
+[smtp]
+smtp_host = smtp.gmail.com
+smtp_port = 587
+smtp_user = your_email@gmail.com
+smtp_password = your_app_password
+smtp_mail_from = airflow@company.com
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. What callback is triggered when a task fails?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">A) on_failure_callback</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">B) failure_callback</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) task_failed_callback</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) error_callback</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <div class="nav-buttons">
+                <a href="../16-security/index.html" class="btn btn-secondary">← Previous: Security</a>
+                <a href="../18-rest-api/index.html" class="btn">Next: REST API →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

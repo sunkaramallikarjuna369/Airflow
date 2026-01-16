@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 13: Executors</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #3b82f6; }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left: 5px solid #3b82f6;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .executor-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .executor-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-top: 5px solid #3b82f6;
+        }
+        .executor-card h4 { color: #3b82f6; margin-bottom: 10px; }
+        .executor-card .use-case { font-size: 0.9rem; color: #718096; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+        th { background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); color: white; }
+        tr:hover { background: #f7fafc; }
+        .btn {
+            background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .quiz-container { background: #f7fafc; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #3b82f6; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); border-radius: 5px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 13 of 20</div>
+            <h1>Executors</h1>
+            <p class="subtitle">Understand how Airflow runs your tasks</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 65%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>What are Executors?</h2>
+            <p>Executors determine how and where your tasks run. They are the mechanism that actually executes the work defined in your DAGs.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Concept:</strong> The executor is configured in <code>airflow.cfg</code> and affects all DAGs in your Airflow instance.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Types of Executors</h2>
+            
+            <div class="executor-grid">
+                <div class="executor-card">
+                    <h4>SequentialExecutor</h4>
+                    <p>Runs one task at a time. Default for SQLite.</p>
+                    <div class="use-case">Use for: Development, testing</div>
+                </div>
+                <div class="executor-card">
+                    <h4>LocalExecutor</h4>
+                    <p>Runs tasks in parallel using local processes.</p>
+                    <div class="use-case">Use for: Single-machine production</div>
+                </div>
+                <div class="executor-card">
+                    <h4>CeleryExecutor</h4>
+                    <p>Distributes tasks across multiple worker machines.</p>
+                    <div class="use-case">Use for: Distributed production</div>
+                </div>
+                <div class="executor-card">
+                    <h4>KubernetesExecutor</h4>
+                    <p>Runs each task in a separate Kubernetes pod.</p>
+                    <div class="use-case">Use for: Cloud-native, auto-scaling</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Executor Comparison</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Executor</th>
+                        <th>Parallelism</th>
+                        <th>Scalability</th>
+                        <th>Complexity</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>SequentialExecutor</td>
+                        <td>None</td>
+                        <td>None</td>
+                        <td>Very Low</td>
+                    </tr>
+                    <tr>
+                        <td>LocalExecutor</td>
+                        <td>Multi-process</td>
+                        <td>Single machine</td>
+                        <td>Low</td>
+                    </tr>
+                    <tr>
+                        <td>CeleryExecutor</td>
+                        <td>Distributed</td>
+                        <td>Horizontal</td>
+                        <td>Medium</td>
+                    </tr>
+                    <tr>
+                        <td>KubernetesExecutor</td>
+                        <td>Pod per task</td>
+                        <td>Auto-scaling</td>
+                        <td>High</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Configuration</h2>
+            
+            <h3>LocalExecutor</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># airflow.cfg</span>
+[core]
+executor = LocalExecutor
+
+[database]
+sql_alchemy_conn = postgresql://user:pass@localhost/airflow
+</pre>
+            </div>
+
+            <h3>CeleryExecutor</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># airflow.cfg</span>
+[core]
+executor = CeleryExecutor
+
+[celery]
+broker_url = redis://localhost:6379/0
+result_backend = db+postgresql://user:pass@localhost/airflow
+
+<span class="comment"># Start workers</span>
+airflow celery worker
+</pre>
+            </div>
+
+            <h3>KubernetesExecutor</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># airflow.cfg</span>
+[core]
+executor = KubernetesExecutor
+
+[kubernetes]
+namespace = airflow
+worker_container_repository = apache/airflow
+worker_container_tag = 2.7.0
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Choosing an Executor</h2>
+            
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li><strong>Development:</strong> SequentialExecutor or LocalExecutor</li>
+                    <li><strong>Small Production:</strong> LocalExecutor</li>
+                    <li><strong>Large Production:</strong> CeleryExecutor</li>
+                    <li><strong>Kubernetes/Cloud:</strong> KubernetesExecutor</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. Which executor runs each task in a separate Kubernetes pod?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) CeleryExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) KubernetesExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) LocalExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) SequentialExecutor</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. Which executor is best for single-machine production?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) SequentialExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) LocalExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) CeleryExecutor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) KubernetesExecutor</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Executors determine how tasks are executed</li>
+                    <li>LocalExecutor is good for single-machine setups</li>
+                    <li>CeleryExecutor enables distributed execution</li>
+                    <li>KubernetesExecutor provides auto-scaling in K8s</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <div class="nav-buttons">
+                <a href="../12-subdags-taskgroups/index.html" class="btn btn-secondary">← Previous: TaskGroups</a>
+                <a href="../14-configuration/index.html" class="btn">Next: Configuration →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

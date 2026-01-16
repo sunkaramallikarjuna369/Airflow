@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 04: Task Dependencies and Control Flow</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4facfe;
+        }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #e0f7ff 0%, #b3ecff 100%);
+            border-left: 5px solid #4facfe;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            position: relative;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .trigger-rule-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .trigger-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #4facfe;
+            transition: transform 0.3s;
+        }
+        .trigger-card:hover { transform: translateY(-5px); }
+        .trigger-card h4 { color: #4facfe; margin-bottom: 10px; }
+        .trigger-card code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+        .dag-visual {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .dag-node {
+            display: inline-block;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .dag-node.success { background: linear-gradient(135deg, #48bb78 0%, #38a169 100%); }
+        .dag-node.failed { background: linear-gradient(135deg, #fc8181 0%, #f56565 100%); }
+        .dag-node.skipped { background: linear-gradient(135deg, #fbd38d 0%, #f6ad55 100%); }
+        .dag-arrow { color: #4facfe; font-size: 1.5rem; margin: 0 5px; }
+        .btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .interactive-demo {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .demo-controls { margin-bottom: 20px; }
+        .demo-output {
+            background: #1a202c;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            min-height: 100px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+        tr:hover { background: #f7fafc; }
+        .quiz-container {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #4facfe; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            border-radius: 5px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .trigger-rule-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 04 of 20</div>
+            <h1>Task Dependencies and Control Flow</h1>
+            <p class="subtitle">Master the art of orchestrating task execution order</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 20%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>Understanding Dependencies</h2>
+            <p>Task dependencies define the execution order of tasks in a DAG. They ensure tasks run in the correct sequence and handle various scenarios like failures, skips, and parallel execution.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Concepts:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Upstream:</strong> Tasks that must complete before the current task</li>
+                    <li><strong>Downstream:</strong> Tasks that run after the current task</li>
+                    <li><strong>Trigger Rules:</strong> Conditions that determine when a task should run</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Setting Dependencies</h2>
+            
+            <h3>Method 1: Bitshift Operators (Recommended)</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="comment"># Sequential: A → B → C</span>
+task_a >> task_b >> task_c
+
+<span class="comment"># Reverse direction</span>
+task_c << task_b << task_a
+
+<span class="comment"># Fan-out: A → [B, C]</span>
+task_a >> [task_b, task_c]
+
+<span class="comment"># Fan-in: [A, B] → C</span>
+[task_a, task_b] >> task_c
+
+<span class="comment"># Diamond pattern</span>
+task_a >> [task_b, task_c] >> task_d
+</pre>
+            </div>
+
+            <h3>Method 2: set_upstream() / set_downstream()</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># Equivalent to task_a >> task_b</span>
+task_a.set_downstream(task_b)
+task_b.set_upstream(task_a)
+
+<span class="comment"># Multiple dependencies</span>
+task_c.set_upstream([task_a, task_b])
+</pre>
+            </div>
+
+            <h3>Method 3: chain() and cross_downstream()</h3>
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.models.baseoperator <span class="keyword">import</span> chain, cross_downstream
+
+<span class="comment"># Linear chain</span>
+chain(task_a, task_b, task_c, task_d)
+
+<span class="comment"># Chain with parallel tasks</span>
+chain(task_a, [task_b, task_c], task_d)
+
+<span class="comment"># Cross dependencies (all-to-all)</span>
+cross_downstream([task_a, task_b], [task_c, task_d])
+<span class="comment"># Creates: A→C, A→D, B→C, B→D</span>
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Trigger Rules</h2>
+            <p>Trigger rules determine when a task should be executed based on the state of its upstream tasks.</p>
+            
+            <div class="trigger-rule-grid">
+                <div class="trigger-card">
+                    <h4>all_success (default)</h4>
+                    <p>Run when ALL upstream tasks succeed</p>
+                    <code>trigger_rule='all_success'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>all_failed</h4>
+                    <p>Run when ALL upstream tasks fail</p>
+                    <code>trigger_rule='all_failed'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>all_done</h4>
+                    <p>Run when ALL upstream tasks complete (any state)</p>
+                    <code>trigger_rule='all_done'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>one_success</h4>
+                    <p>Run when at least ONE upstream succeeds</p>
+                    <code>trigger_rule='one_success'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>one_failed</h4>
+                    <p>Run when at least ONE upstream fails</p>
+                    <code>trigger_rule='one_failed'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>none_failed</h4>
+                    <p>Run when NO upstream tasks failed (success or skipped)</p>
+                    <code>trigger_rule='none_failed'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>none_failed_min_one_success</h4>
+                    <p>Run when no failures AND at least one success</p>
+                    <code>trigger_rule='none_failed_min_one_success'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>none_skipped</h4>
+                    <p>Run when NO upstream tasks were skipped</p>
+                    <code>trigger_rule='none_skipped'</code>
+                </div>
+                <div class="trigger-card">
+                    <h4>always</h4>
+                    <p>Run regardless of upstream state</p>
+                    <code>trigger_rule='always'</code>
+                </div>
+            </div>
+
+            <h3>Trigger Rule Example</h3>
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.operators.empty <span class="keyword">import</span> EmptyOperator
+
+<span class="comment"># Task that always runs (for cleanup)</span>
+cleanup = EmptyOperator(
+    task_id=<span class="string">'cleanup'</span>,
+    trigger_rule=<span class="string">'all_done'</span>,  <span class="comment"># Runs even if upstream failed</span>
+)
+
+<span class="comment"># Task after branching</span>
+join = EmptyOperator(
+    task_id=<span class="string">'join'</span>,
+    trigger_rule=<span class="string">'none_failed_min_one_success'</span>,
+)
+
+<span class="comment"># Error handler</span>
+error_handler = EmptyOperator(
+    task_id=<span class="string">'error_handler'</span>,
+    trigger_rule=<span class="string">'one_failed'</span>,
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Interactive Trigger Rule Demo</h2>
+            <p>Click on tasks to toggle their state and see how different trigger rules behave.</p>
+            
+            <div class="interactive-demo">
+                <div class="demo-controls">
+                    <label>Select Trigger Rule: </label>
+                    <select id="triggerRuleSelect" onchange="updateDemo()">
+                        <option value="all_success">all_success</option>
+                        <option value="all_failed">all_failed</option>
+                        <option value="all_done">all_done</option>
+                        <option value="one_success">one_success</option>
+                        <option value="one_failed">one_failed</option>
+                        <option value="none_failed">none_failed</option>
+                        <option value="none_failed_min_one_success">none_failed_min_one_success</option>
+                    </select>
+                </div>
+                
+                <div class="dag-visual">
+                    <p style="margin-bottom: 15px;">Click tasks to change their state:</p>
+                    <div>
+                        <span class="dag-node success" id="demo-task-a" onclick="toggleState('demo-task-a')">Task A</span>
+                        <span class="dag-node success" id="demo-task-b" onclick="toggleState('demo-task-b')">Task B</span>
+                        <span class="dag-node success" id="demo-task-c" onclick="toggleState('demo-task-c')">Task C</span>
+                    </div>
+                    <div style="margin: 20px 0;">
+                        <span class="dag-arrow">↓</span>
+                    </div>
+                    <div>
+                        <span class="dag-node" id="demo-downstream">Downstream Task</span>
+                    </div>
+                </div>
+                
+                <div id="triggerResult" class="demo-output">
+                    With trigger_rule='all_success': Downstream will RUN (all upstream succeeded)
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Common Dependency Patterns</h2>
+            
+            <h3>Pattern 1: Sequential Pipeline</h3>
+            <div class="dag-visual">
+                <span class="dag-node">Extract</span>
+                <span class="dag-arrow">→</span>
+                <span class="dag-node">Transform</span>
+                <span class="dag-arrow">→</span>
+                <span class="dag-node">Load</span>
+            </div>
+            <div class="code-block">
+<pre>extract >> transform >> load</pre>
+            </div>
+
+            <h3>Pattern 2: Fan-out / Fan-in (Diamond)</h3>
+            <div class="dag-visual">
+                <div><span class="dag-node">Start</span></div>
+                <div style="margin: 10px 0;"><span class="dag-arrow">↓</span></div>
+                <div>
+                    <span class="dag-node">Process A</span>
+                    <span class="dag-node">Process B</span>
+                    <span class="dag-node">Process C</span>
+                </div>
+                <div style="margin: 10px 0;"><span class="dag-arrow">↓</span></div>
+                <div><span class="dag-node">Aggregate</span></div>
+            </div>
+            <div class="code-block">
+<pre>start >> [process_a, process_b, process_c] >> aggregate</pre>
+            </div>
+
+            <h3>Pattern 3: Conditional with Join</h3>
+            <div class="dag-visual">
+                <div><span class="dag-node">Branch</span></div>
+                <div style="margin: 10px 0;"><span class="dag-arrow">↓</span></div>
+                <div>
+                    <span class="dag-node">Path A</span>
+                    <span class="dag-node skipped">Path B (skipped)</span>
+                </div>
+                <div style="margin: 10px 0;"><span class="dag-arrow">↓</span></div>
+                <div><span class="dag-node">Join (none_failed_min_one_success)</span></div>
+            </div>
+
+            <h3>Pattern 4: Error Handling</h3>
+            <div class="dag-visual">
+                <div><span class="dag-node">Main Task</span></div>
+                <div style="margin: 10px 0;">
+                    <span class="dag-arrow">↓ success</span>
+                    <span style="margin: 0 20px;"></span>
+                    <span class="dag-arrow">↓ failure</span>
+                </div>
+                <div>
+                    <span class="dag-node success">Continue</span>
+                    <span style="margin: 0 20px;"></span>
+                    <span class="dag-node failed">Error Handler</span>
+                </div>
+            </div>
+            <div class="code-block">
+<pre>
+main_task >> continue_task
+main_task >> error_handler
+
+<span class="comment"># error_handler only runs if main_task fails</span>
+error_handler = PythonOperator(
+    task_id=<span class="string">'error_handler'</span>,
+    python_callable=handle_error,
+    trigger_rule=<span class="string">'one_failed'</span>,
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Trigger Rule Reference Table</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Trigger Rule</th>
+                        <th>Upstream States</th>
+                        <th>Task Runs?</th>
+                        <th>Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>all_success</code></td>
+                        <td>All success</td>
+                        <td>Yes</td>
+                        <td>Default behavior</td>
+                    </tr>
+                    <tr>
+                        <td><code>all_success</code></td>
+                        <td>One failed</td>
+                        <td>No</td>
+                        <td>-</td>
+                    </tr>
+                    <tr>
+                        <td><code>all_done</code></td>
+                        <td>Any combination</td>
+                        <td>Yes</td>
+                        <td>Cleanup tasks</td>
+                    </tr>
+                    <tr>
+                        <td><code>one_failed</code></td>
+                        <td>At least one failed</td>
+                        <td>Yes</td>
+                        <td>Error handling</td>
+                    </tr>
+                    <tr>
+                        <td><code>none_failed_min_one_success</code></td>
+                        <td>No failures, at least one success</td>
+                        <td>Yes</td>
+                        <td>After branching</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. What is the default trigger rule in Airflow?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) all_done</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) all_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) one_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) none_failed</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. Which trigger rule should you use for a cleanup task that must always run?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) all_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) all_done</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) one_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) none_failed</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">3. After a BranchPythonOperator, which trigger rule should the join task use?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) all_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">B) all_done</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">C) none_failed_min_one_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) one_failed</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li><strong>>></strong> and <strong><<</strong> are the recommended way to set dependencies</li>
+                    <li><strong>all_success</strong> is the default trigger rule</li>
+                    <li>Use <strong>all_done</strong> for cleanup tasks that must always run</li>
+                    <li>Use <strong>none_failed_min_one_success</strong> after branching</li>
+                    <li>Use <strong>one_failed</strong> for error handling tasks</li>
+                    <li><strong>chain()</strong> and <strong>cross_downstream()</strong> help with complex patterns</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <p>Now that you understand task dependencies and trigger rules, let's learn about scheduling and how Airflow determines when to run your DAGs.</p>
+            
+            <div class="nav-buttons">
+                <a href="../03-operators-deep-dive/index.html" class="btn btn-secondary">← Previous: Operators</a>
+                <a href="../05-scheduling-and-triggers/index.html" class="btn">Next: Scheduling →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.querySelector('pre');
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+        
+        const states = ['success', 'failed', 'skipped'];
+        
+        function toggleState(taskId) {
+            const task = document.getElementById(taskId);
+            const currentState = states.find(s => task.classList.contains(s)) || 'success';
+            const nextIndex = (states.indexOf(currentState) + 1) % states.length;
+            
+            states.forEach(s => task.classList.remove(s));
+            task.classList.add(states[nextIndex]);
+            
+            updateDemo();
+        }
+        
+        function updateDemo() {
+            const rule = document.getElementById('triggerRuleSelect').value;
+            const taskA = document.getElementById('demo-task-a');
+            const taskB = document.getElementById('demo-task-b');
+            const taskC = document.getElementById('demo-task-c');
+            const downstream = document.getElementById('demo-downstream');
+            const result = document.getElementById('triggerResult');
+            
+            const getState = (el) => states.find(s => el.classList.contains(s)) || 'success';
+            const stateA = getState(taskA);
+            const stateB = getState(taskB);
+            const stateC = getState(taskC);
+            
+            const allStates = [stateA, stateB, stateC];
+            const successCount = allStates.filter(s => s === 'success').length;
+            const failedCount = allStates.filter(s => s === 'failed').length;
+            const skippedCount = allStates.filter(s => s === 'skipped').length;
+            
+            let willRun = false;
+            let reason = '';
+            
+            switch(rule) {
+                case 'all_success':
+                    willRun = successCount === 3;
+                    reason = willRun ? 'all upstream succeeded' : 'not all upstream succeeded';
+                    break;
+                case 'all_failed':
+                    willRun = failedCount === 3;
+                    reason = willRun ? 'all upstream failed' : 'not all upstream failed';
+                    break;
+                case 'all_done':
+                    willRun = true;
+                    reason = 'all upstream completed (any state)';
+                    break;
+                case 'one_success':
+                    willRun = successCount >= 1;
+                    reason = willRun ? 'at least one upstream succeeded' : 'no upstream succeeded';
+                    break;
+                case 'one_failed':
+                    willRun = failedCount >= 1;
+                    reason = willRun ? 'at least one upstream failed' : 'no upstream failed';
+                    break;
+                case 'none_failed':
+                    willRun = failedCount === 0;
+                    reason = willRun ? 'no upstream failed' : 'at least one upstream failed';
+                    break;
+                case 'none_failed_min_one_success':
+                    willRun = failedCount === 0 && successCount >= 1;
+                    reason = willRun ? 'no failures and at least one success' : 'either has failures or no successes';
+                    break;
+            }
+            
+            downstream.classList.remove('success', 'failed', 'skipped');
+            downstream.classList.add(willRun ? 'success' : 'skipped');
+            
+            result.innerHTML = `With trigger_rule='${rule}': Downstream will <strong>${willRun ? 'RUN' : 'NOT RUN'}</strong> (${reason})
+            
+States: A=${stateA}, B=${stateB}, C=${stateC}`;
+        }
+        
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

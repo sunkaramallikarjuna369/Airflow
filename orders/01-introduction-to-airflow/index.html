@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 01: Introduction to Apache Airflow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.2rem;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        h3 {
+            color: #4a5568;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        
+        .code-block code {
+            color: #68d391;
+        }
+        
+        .code-block .comment {
+            color: #718096;
+        }
+        
+        .code-block .keyword {
+            color: #f687b3;
+        }
+        
+        .code-block .string {
+            color: #fbd38d;
+        }
+        
+        .architecture-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+            margin: 30px 0;
+        }
+        
+        .arch-component {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            min-width: 180px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .arch-component:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+        
+        .arch-component h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+        
+        .arch-component p {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 0.9rem;
+        }
+        
+        .arrow {
+            display: flex;
+            align-items: center;
+            font-size: 2rem;
+            color: #667eea;
+        }
+        
+        .interactive-demo {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .demo-title {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 2px;
+        }
+        
+        .timeline-item {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            position: relative;
+        }
+        
+        .timeline-content {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            width: 45%;
+            transition: transform 0.3s;
+        }
+        
+        .timeline-content:hover {
+            transform: scale(1.05);
+        }
+        
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1;
+        }
+        
+        .use-case-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .use-case-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        
+        .use-case-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .use-case-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .use-case-card h4 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-container {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .quiz-question {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .quiz-option.correct {
+            border-color: #48bb78;
+            background: #c6f6d5;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #f56565;
+            background: #fed7d7;
+        }
+        
+        .quiz-feedback {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            display: none;
+        }
+        
+        .quiz-feedback.show {
+            display: block;
+        }
+        
+        .quiz-feedback.correct {
+            background: #c6f6d5;
+            color: #276749;
+        }
+        
+        .quiz-feedback.incorrect {
+            background: #fed7d7;
+            color: #c53030;
+        }
+        
+        .installation-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 10px 10px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: #1a202c;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        .comparison-table th,
+        .comparison-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .comparison-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            cursor: help;
+            color: #667eea;
+            font-weight: bold;
+        }
+        
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 250px;
+            background-color: #1a202c;
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -125px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-weight: normal;
+            font-size: 0.9rem;
+        }
+        
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .animate-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .workflow-animation {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 30px;
+            background: #f7fafc;
+            border-radius: 15px;
+            margin: 20px 0;
+            overflow-x: auto;
+        }
+        
+        .workflow-step {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            text-align: center;
+            min-width: 120px;
+            opacity: 0.3;
+            transition: all 0.5s;
+        }
+        
+        .workflow-step.active {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+        
+        .workflow-arrow {
+            color: #667eea;
+            font-size: 1.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .timeline::before { left: 20px; }
+            .timeline-content { width: 80%; margin-left: 50px; }
+            .timeline-dot { left: 20px; }
+            .architecture-diagram { flex-direction: column; align-items: center; }
+            .arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 01 of 20</div>
+            <h1>Introduction to Apache Airflow</h1>
+            <p class="subtitle">Your journey to mastering workflow orchestration begins here</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 5%"></div>
+            </div>
+        </header>
+
+        <section class="section animate-in">
+            <h2>What is Apache Airflow?</h2>
+            <p>Apache Airflow is an open-source platform designed to programmatically author, schedule, and monitor workflows. Originally developed by Airbnb in 2014 and later donated to the Apache Software Foundation, Airflow has become the industry standard for orchestrating complex data pipelines.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Insight:</strong> Airflow treats workflows as code, allowing you to define, version, and test your data pipelines just like any other software application. This is known as "Configuration as Code" or "Workflows as Code."
+            </div>
+
+            <h3>The Problem Airflow Solves</h3>
+            <p>Before Airflow, data engineers faced several challenges:</p>
+            <ul style="margin-left: 20px; margin-bottom: 15px;">
+                <li>Cron jobs were difficult to manage and monitor</li>
+                <li>Dependencies between tasks were hard to express</li>
+                <li>Failure handling and retries required custom solutions</li>
+                <li>No visibility into pipeline execution history</li>
+                <li>Scaling workflows across teams was problematic</li>
+            </ul>
+            
+            <div class="interactive-demo">
+                <div class="demo-title">Interactive: See How Airflow Transforms Workflow Management</div>
+                <div class="workflow-animation" id="workflowDemo">
+                    <div class="workflow-step" id="step1">Extract Data</div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-step" id="step2">Transform</div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-step" id="step3">Validate</div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-step" id="step4">Load</div>
+                    <div class="workflow-arrow">→</div>
+                    <div class="workflow-step" id="step5">Notify</div>
+                </div>
+                <button class="btn" onclick="runWorkflowDemo()">Run Workflow Demo</button>
+                <button class="btn btn-secondary" onclick="resetWorkflowDemo()">Reset</button>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Airflow Architecture</h2>
+            <p>Understanding Airflow's architecture is crucial for effective usage. Airflow consists of several key components that work together to execute your workflows.</p>
+            
+            <div class="architecture-diagram">
+                <div class="arch-component" onclick="showComponentInfo('webserver')">
+                    <h4>Web Server</h4>
+                    <p>UI for monitoring & managing DAGs</p>
+                </div>
+                <div class="arrow">→</div>
+                <div class="arch-component" onclick="showComponentInfo('scheduler')">
+                    <h4>Scheduler</h4>
+                    <p>Triggers tasks & monitors DAGs</p>
+                </div>
+                <div class="arrow">→</div>
+                <div class="arch-component" onclick="showComponentInfo('executor')">
+                    <h4>Executor</h4>
+                    <p>Runs tasks (Local, Celery, K8s)</p>
+                </div>
+                <div class="arrow">→</div>
+                <div class="arch-component" onclick="showComponentInfo('metadata')">
+                    <h4>Metadata DB</h4>
+                    <p>Stores state & configuration</p>
+                </div>
+            </div>
+            
+            <div id="componentInfo" class="highlight-box" style="display: none;">
+                <h4 id="componentTitle"></h4>
+                <p id="componentDesc"></p>
+            </div>
+
+            <h3>How Components Interact</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># Simplified Airflow Architecture Flow</span>
+
+<span class="keyword">1. User</span> → Writes DAG file (Python) → <span class="keyword">DAGs Folder</span>
+<span class="keyword">2. Scheduler</span> → Parses DAG files → Creates DagRuns
+<span class="keyword">3. Scheduler</span> → Queues tasks → <span class="keyword">Executor</span>
+<span class="keyword">4. Executor</span> → Runs tasks → Updates <span class="keyword">Metadata DB</span>
+<span class="keyword">5. Web Server</span> → Reads from <span class="keyword">Metadata DB</span> → Displays UI
+</pre>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>History and Evolution</h2>
+            <p>Understanding Airflow's history helps appreciate its design decisions and capabilities.</p>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-right: 55%;">
+                        <h4>2014 - Birth at Airbnb</h4>
+                        <p>Maxime Beauchemin creates Airflow to solve Airbnb's growing data pipeline challenges.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-left: 55%;">
+                        <h4>2015 - Open Sourced</h4>
+                        <p>Airflow is released as open source, gaining rapid community adoption.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-right: 55%;">
+                        <h4>2016 - Apache Incubator</h4>
+                        <p>Airflow joins the Apache Software Foundation as an incubating project.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-left: 55%;">
+                        <h4>2019 - Top-Level Project</h4>
+                        <p>Airflow graduates to become an Apache Top-Level Project.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-right: 55%;">
+                        <h4>2020 - Airflow 2.0</h4>
+                        <p>Major release with TaskFlow API, improved scheduler, and better UI.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-content" style="margin-left: 55%;">
+                        <h4>2022+ - Modern Features</h4>
+                        <p>Data-aware scheduling, dynamic task mapping, and enhanced security.</p>
+                    </div>
+                    <div class="timeline-dot"></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Use Cases</h2>
+            <p>Airflow is versatile and used across various industries for different purposes.</p>
+            
+            <div class="use-case-grid">
+                <div class="use-case-card">
+                    <div class="use-case-icon">📊</div>
+                    <h4>ETL Pipelines</h4>
+                    <p>Extract data from multiple sources, transform it, and load into data warehouses like Snowflake, BigQuery, or Redshift.</p>
+                </div>
+                <div class="use-case-card">
+                    <div class="use-case-icon">🤖</div>
+                    <h4>ML Pipelines</h4>
+                    <p>Orchestrate machine learning workflows including data preparation, model training, evaluation, and deployment.</p>
+                </div>
+                <div class="use-case-card">
+                    <div class="use-case-icon">📈</div>
+                    <h4>Business Intelligence</h4>
+                    <p>Schedule report generation, dashboard updates, and automated analytics delivery.</p>
+                </div>
+                <div class="use-case-card">
+                    <div class="use-case-icon">🔄</div>
+                    <h4>Data Synchronization</h4>
+                    <p>Keep data in sync across multiple systems, databases, and cloud platforms.</p>
+                </div>
+                <div class="use-case-card">
+                    <div class="use-case-icon">🏗️</div>
+                    <h4>Infrastructure Automation</h4>
+                    <p>Automate infrastructure provisioning, backups, and maintenance tasks.</p>
+                </div>
+                <div class="use-case-card">
+                    <div class="use-case-icon">📧</div>
+                    <h4>Notification Systems</h4>
+                    <p>Build complex notification workflows with conditional logic and multiple channels.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Installation Guide</h2>
+            <p>Let's get Airflow installed on your system. Choose your preferred method:</p>
+            
+            <div class="installation-tabs">
+                <button class="tab-btn active" onclick="showTab('pip')">pip (Recommended)</button>
+                <button class="tab-btn" onclick="showTab('docker')">Docker</button>
+                <button class="tab-btn" onclick="showTab('helm')">Kubernetes/Helm</button>
+            </div>
+            
+            <div id="pip" class="tab-content active">
+                <h3>Installation with pip</h3>
+                <div class="code-block">
+<pre>
+<span class="comment"># Step 1: Set Airflow home directory</span>
+<span class="keyword">export</span> AIRFLOW_HOME=~/airflow
+
+<span class="comment"># Step 2: Install Airflow with constraints (recommended)</span>
+<span class="keyword">AIRFLOW_VERSION</span>=2.8.0
+<span class="keyword">PYTHON_VERSION</span>="$(python --version | cut -d " " -f 2 | cut -d "." -f 1-2)"
+<span class="keyword">CONSTRAINT_URL</span>="https://raw.githubusercontent.com/apache/airflow/constraints-${AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
+
+pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
+
+<span class="comment"># Step 3: Initialize the database</span>
+airflow db init
+
+<span class="comment"># Step 4: Create an admin user</span>
+airflow users create \
+    --username admin \
+    --firstname Admin \
+    --lastname User \
+    --role Admin \
+    --email admin@example.com \
+    --password admin
+
+<span class="comment"># Step 5: Start the web server (in one terminal)</span>
+airflow webserver --port 8080
+
+<span class="comment"># Step 6: Start the scheduler (in another terminal)</span>
+airflow scheduler
+</pre>
+                </div>
+                <div class="highlight-box">
+                    <strong>Pro Tip:</strong> Always use constraint files when installing Airflow to ensure compatible package versions. This prevents dependency conflicts.
+                </div>
+            </div>
+            
+            <div id="docker" class="tab-content">
+                <h3>Installation with Docker Compose</h3>
+                <div class="code-block">
+<pre>
+<span class="comment"># Step 1: Create a directory for your Airflow project</span>
+mkdir airflow-docker && cd airflow-docker
+
+<span class="comment"># Step 2: Download the official docker-compose.yaml</span>
+curl -LfO 'https://airflow.apache.org/docs/apache-airflow/2.8.0/docker-compose.yaml'
+
+<span class="comment"># Step 3: Create required directories</span>
+mkdir -p ./dags ./logs ./plugins ./config
+
+<span class="comment"># Step 4: Set the Airflow UID</span>
+echo -e "AIRFLOW_UID=$(id -u)" > .env
+
+<span class="comment"># Step 5: Initialize the database</span>
+docker compose up airflow-init
+
+<span class="comment"># Step 6: Start all services</span>
+docker compose up -d
+
+<span class="comment"># Access the UI at http://localhost:8080</span>
+<span class="comment"># Default credentials: airflow / airflow</span>
+</pre>
+                </div>
+            </div>
+            
+            <div id="helm" class="tab-content">
+                <h3>Installation with Helm on Kubernetes</h3>
+                <div class="code-block">
+<pre>
+<span class="comment"># Step 1: Add the Apache Airflow Helm repository</span>
+helm repo add apache-airflow https://airflow.apache.org
+helm repo update
+
+<span class="comment"># Step 2: Create a namespace for Airflow</span>
+kubectl create namespace airflow
+
+<span class="comment"># Step 3: Install Airflow using Helm</span>
+helm install airflow apache-airflow/airflow \
+    --namespace airflow \
+    --set executor=KubernetesExecutor
+
+<span class="comment"># Step 4: Get the webserver URL</span>
+kubectl port-forward svc/airflow-webserver 8080:8080 --namespace airflow
+
+<span class="comment"># Access the UI at http://localhost:8080</span>
+</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Airflow vs Other Tools</h2>
+            <p>Understanding how Airflow compares to other orchestration tools helps you make informed decisions.</p>
+            
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Airflow</th>
+                        <th>Luigi</th>
+                        <th>Prefect</th>
+                        <th>Dagster</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Configuration</td>
+                        <td>Python Code</td>
+                        <td>Python Code</td>
+                        <td>Python Code</td>
+                        <td>Python Code</td>
+                    </tr>
+                    <tr>
+                        <td>UI</td>
+                        <td>Rich Built-in</td>
+                        <td>Basic</td>
+                        <td>Cloud/Self-hosted</td>
+                        <td>Rich Built-in</td>
+                    </tr>
+                    <tr>
+                        <td>Scheduling</td>
+                        <td>Built-in</td>
+                        <td>External</td>
+                        <td>Built-in</td>
+                        <td>Built-in</td>
+                    </tr>
+                    <tr>
+                        <td>Community</td>
+                        <td>Very Large</td>
+                        <td>Medium</td>
+                        <td>Growing</td>
+                        <td>Growing</td>
+                    </tr>
+                    <tr>
+                        <td>Learning Curve</td>
+                        <td>Moderate</td>
+                        <td>Easy</td>
+                        <td>Easy</td>
+                        <td>Moderate</td>
+                    </tr>
+                    <tr>
+                        <td>Enterprise Ready</td>
+                        <td>Yes</td>
+                        <td>Limited</td>
+                        <td>Yes</td>
+                        <td>Yes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Knowledge Check</h2>
+            <p>Test your understanding of the concepts covered in this module.</p>
+            
+            <div class="quiz-container" id="quiz1">
+                <div class="quiz-question">1. What is the primary purpose of Apache Airflow?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">A) Real-time data streaming</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz1')">B) Programmatically author, schedule, and monitor workflows</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">C) Database management</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">D) Web application development</div>
+                </div>
+                <div class="quiz-feedback" id="quiz1-feedback"></div>
+            </div>
+            
+            <div class="quiz-container" id="quiz2">
+                <div class="quiz-question">2. Which component is responsible for triggering tasks and monitoring DAGs?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">A) Web Server</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz2')">B) Scheduler</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">C) Executor</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">D) Metadata Database</div>
+                </div>
+                <div class="quiz-feedback" id="quiz2-feedback"></div>
+            </div>
+            
+            <div class="quiz-container" id="quiz3">
+                <div class="quiz-question">3. When was Airflow 2.0 released with major improvements?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">A) 2016</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">B) 2018</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz3')">C) 2020</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">D) 2022</div>
+                </div>
+                <div class="quiz-feedback" id="quiz3-feedback"></div>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li><strong>Workflows as Code:</strong> Airflow lets you define pipelines in Python, enabling version control and testing.</li>
+                    <li><strong>Rich UI:</strong> Built-in web interface for monitoring, debugging, and managing workflows.</li>
+                    <li><strong>Scalable:</strong> From single machine to distributed Kubernetes clusters.</li>
+                    <li><strong>Extensible:</strong> Hundreds of operators and hooks for various services.</li>
+                    <li><strong>Community:</strong> Large, active community with extensive documentation.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section animate-in">
+            <h2>Next Steps</h2>
+            <p>Now that you understand what Airflow is and how it works at a high level, you're ready to dive into the core concepts. In the next module, we'll explore DAGs, Tasks, and Operators in detail.</p>
+            
+            <div class="nav-buttons">
+                <a href="../index.html" class="btn btn-secondary">← Course Home</a>
+                <a href="../02-core-concepts/index.html" class="btn">Next: Core Concepts →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Workflow Demo Animation
+        let demoInterval;
+        
+        function runWorkflowDemo() {
+            resetWorkflowDemo();
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            let currentStep = 0;
+            
+            demoInterval = setInterval(() => {
+                if (currentStep > 0) {
+                    document.getElementById(steps[currentStep - 1]).classList.remove('active');
+                }
+                if (currentStep < steps.length) {
+                    document.getElementById(steps[currentStep]).classList.add('active');
+                    currentStep++;
+                } else {
+                    clearInterval(demoInterval);
+                }
+            }, 800);
+        }
+        
+        function resetWorkflowDemo() {
+            clearInterval(demoInterval);
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            steps.forEach(step => {
+                document.getElementById(step).classList.remove('active');
+            });
+        }
+        
+        // Component Info Display
+        const componentInfo = {
+            webserver: {
+                title: 'Web Server',
+                desc: 'The Web Server provides the user interface for Airflow. It allows you to view DAG status, trigger runs, view logs, manage connections, and monitor task execution. Built with Flask, it reads from the metadata database to display current state.'
+            },
+            scheduler: {
+                title: 'Scheduler',
+                desc: 'The Scheduler is the heart of Airflow. It continuously monitors DAGs, creates DagRuns based on schedules, and queues tasks for execution. In Airflow 2.0+, you can run multiple schedulers for high availability.'
+            },
+            executor: {
+                title: 'Executor',
+                desc: 'The Executor determines how tasks are run. Options include LocalExecutor (single machine), CeleryExecutor (distributed workers), and KubernetesExecutor (dynamic pod creation). Choose based on your scale and infrastructure.'
+            },
+            metadata: {
+                title: 'Metadata Database',
+                desc: 'The Metadata Database stores all Airflow state including DAG definitions, task instances, variables, connections, and execution history. Supports PostgreSQL (recommended), MySQL, or SQLite (development only).'
+            }
+        };
+        
+        function showComponentInfo(component) {
+            const info = componentInfo[component];
+            document.getElementById('componentTitle').textContent = info.title;
+            document.getElementById('componentDesc').textContent = info.desc;
+            document.getElementById('componentInfo').style.display = 'block';
+        }
+        
+        // Installation Tabs
+        function showTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Quiz Functionality
+        function checkAnswer(element, isCorrect, quizId) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+            });
+            
+            const feedback = document.getElementById(quizId + '-feedback');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+                feedback.textContent = 'Correct! Well done!';
+                feedback.className = 'quiz-feedback show correct';
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+                feedback.textContent = 'Not quite. The correct answer is highlighted above.';
+                feedback.className = 'quiz-feedback show incorrect';
+            }
+        }
+        
+        // Animate sections on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, { threshold: 0.1 });
+        
+        document.querySelectorAll('.section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.5s, transform 0.5s';
+            observer.observe(section);
+        });
+    </script>
+</body>
+</html>

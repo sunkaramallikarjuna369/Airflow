@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 05: Scheduling and Triggers</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+        }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #e8e0ff 0%, #d4c4ff 100%);
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            position: relative;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cron-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .cron-field {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .cron-field h4 { color: #667eea; margin-bottom: 5px; }
+        .cron-field .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        .preset-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .preset-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+        }
+        .preset-card code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        .timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        .timeline-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+        }
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: #667eea;
+            border-radius: 50%;
+            margin-right: 15px;
+        }
+        .timeline-content {
+            background: #f7fafc;
+            padding: 15px;
+            border-radius: 10px;
+            flex: 1;
+        }
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .interactive-demo {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .cron-builder {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+        .cron-input {
+            width: 60px;
+            padding: 10px;
+            text-align: center;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+        .cron-input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+        .cron-result {
+            background: #1a202c;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            margin-top: 15px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        tr:hover { background: #f7fafc; }
+        .quiz-container {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #667eea; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 5px;
+        }
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .cron-grid { grid-template-columns: repeat(5, 1fr); font-size: 0.8rem; }
+            .cron-field .value { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 05 of 20</div>
+            <h1>Scheduling and Triggers</h1>
+            <p class="subtitle">Master DAG scheduling with cron expressions and timetables</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 25%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>Understanding Scheduling</h2>
+            <p>Airflow scheduling determines when your DAGs run. Understanding data intervals, logical dates, and execution dates is crucial for building reliable pipelines.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Concepts:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>schedule_interval:</strong> How often the DAG runs</li>
+                    <li><strong>start_date:</strong> When the DAG becomes active</li>
+                    <li><strong>data_interval:</strong> The time period the DAG run covers</li>
+                    <li><strong>logical_date:</strong> The start of the data interval (formerly execution_date)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Cron Expressions</h2>
+            <p>Cron expressions define when a DAG should run using a 5-field format.</p>
+            
+            <div class="cron-grid">
+                <div class="cron-field">
+                    <h4>Minute</h4>
+                    <div class="value">*</div>
+                    <small>0-59</small>
+                </div>
+                <div class="cron-field">
+                    <h4>Hour</h4>
+                    <div class="value">*</div>
+                    <small>0-23</small>
+                </div>
+                <div class="cron-field">
+                    <h4>Day</h4>
+                    <div class="value">*</div>
+                    <small>1-31</small>
+                </div>
+                <div class="cron-field">
+                    <h4>Month</h4>
+                    <div class="value">*</div>
+                    <small>1-12</small>
+                </div>
+                <div class="cron-field">
+                    <h4>Weekday</h4>
+                    <div class="value">*</div>
+                    <small>0-6 (Sun-Sat)</small>
+                </div>
+            </div>
+
+            <h3>Cron Special Characters</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Character</th>
+                        <th>Meaning</th>
+                        <th>Example</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><code>*</code></td>
+                        <td>Any value</td>
+                        <td><code>* * * * *</code> = every minute</td>
+                    </tr>
+                    <tr>
+                        <td><code>,</code></td>
+                        <td>Value list</td>
+                        <td><code>0 9,17 * * *</code> = 9am and 5pm</td>
+                    </tr>
+                    <tr>
+                        <td><code>-</code></td>
+                        <td>Range</td>
+                        <td><code>0 9-17 * * *</code> = every hour 9am-5pm</td>
+                    </tr>
+                    <tr>
+                        <td><code>/</code></td>
+                        <td>Step</td>
+                        <td><code>*/15 * * * *</code> = every 15 minutes</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Interactive Cron Builder</h2>
+            <p>Build your cron expression and see what it means:</p>
+            
+            <div class="interactive-demo">
+                <div class="cron-builder">
+                    <div>
+                        <label>Minute</label>
+                        <input type="text" class="cron-input" id="cron-min" value="0" oninput="updateCron()">
+                    </div>
+                    <div>
+                        <label>Hour</label>
+                        <input type="text" class="cron-input" id="cron-hour" value="6" oninput="updateCron()">
+                    </div>
+                    <div>
+                        <label>Day</label>
+                        <input type="text" class="cron-input" id="cron-day" value="*" oninput="updateCron()">
+                    </div>
+                    <div>
+                        <label>Month</label>
+                        <input type="text" class="cron-input" id="cron-month" value="*" oninput="updateCron()">
+                    </div>
+                    <div>
+                        <label>Weekday</label>
+                        <input type="text" class="cron-input" id="cron-dow" value="*" oninput="updateCron()">
+                    </div>
+                </div>
+                
+                <div class="cron-result" id="cron-result">
+                    Expression: 0 6 * * *
+                    Meaning: At 6:00 AM every day
+                </div>
+                
+                <div style="margin-top: 15px;">
+                    <button class="btn" onclick="setPreset('0 6 * * *')">Daily 6am</button>
+                    <button class="btn" onclick="setPreset('0 0 * * 0')">Weekly Sunday</button>
+                    <button class="btn" onclick="setPreset('0 0 1 * *')">Monthly 1st</button>
+                    <button class="btn" onclick="setPreset('*/15 * * * *')">Every 15 min</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Preset Schedules</h2>
+            <p>Airflow provides convenient preset strings for common schedules:</p>
+            
+            <div class="preset-grid">
+                <div class="preset-card">
+                    <h4>@once</h4>
+                    <p>Run only once</p>
+                    <code>None after first run</code>
+                </div>
+                <div class="preset-card">
+                    <h4>@hourly</h4>
+                    <p>Every hour</p>
+                    <code>0 * * * *</code>
+                </div>
+                <div class="preset-card">
+                    <h4>@daily</h4>
+                    <p>Every day at midnight</p>
+                    <code>0 0 * * *</code>
+                </div>
+                <div class="preset-card">
+                    <h4>@weekly</h4>
+                    <p>Every Sunday at midnight</p>
+                    <code>0 0 * * 0</code>
+                </div>
+                <div class="preset-card">
+                    <h4>@monthly</h4>
+                    <p>First day of month</p>
+                    <code>0 0 1 * *</code>
+                </div>
+                <div class="preset-card">
+                    <h4>@yearly</h4>
+                    <p>January 1st</p>
+                    <code>0 0 1 1 *</code>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Data Intervals Explained</h2>
+            <p>Understanding when Airflow runs your DAG and what data it processes:</p>
+            
+            <div class="warning-box">
+                <strong>Important:</strong> A DAG run is triggered at the END of its data interval, not the beginning. A daily DAG with start_date of Jan 1 will first run on Jan 2 (processing Jan 1 data).
+            </div>
+            
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Jan 1, 2024 00:00</strong> - Data interval starts (logical_date)
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-content">
+                        <strong>Jan 1, 2024 (all day)</strong> - Data being collected
+                    </div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: #48bb78;"></div>
+                    <div class="timeline-content">
+                        <strong>Jan 2, 2024 00:00</strong> - DAG actually runs (processes Jan 1 data)
+                    </div>
+                </div>
+            </div>
+
+            <div class="code-block">
+<pre>
+<span class="comment"># Accessing dates in your task</span>
+<span class="keyword">def</span> process_data(**context):
+    <span class="comment"># Start of data interval</span>
+    logical_date = context[<span class="string">'logical_date'</span>]
+    
+    <span class="comment"># End of data interval</span>
+    data_interval_end = context[<span class="string">'data_interval_end'</span>]
+    
+    <span class="comment"># Using templates</span>
+    ds = context[<span class="string">'ds'</span>]  <span class="comment"># YYYY-MM-DD format</span>
+    
+    print(f<span class="string">"Processing data for: {ds}"</span>)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Catchup and Backfill</h2>
+            
+            <h3>Catchup</h3>
+            <p>When <code>catchup=True</code>, Airflow will run all missed DAG runs between start_date and now.</p>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'my_dag'</span>,
+    start_date=datetime(2024, 1, 1),
+    schedule_interval=<span class="string">'@daily'</span>,
+    catchup=<span class="keyword">True</span>,  <span class="comment"># Will run all days since Jan 1</span>
+) <span class="keyword">as</span> dag:
+    ...
+
+<span class="comment"># Set catchup=False to only run from now</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'my_dag'</span>,
+    start_date=datetime(2024, 1, 1),
+    schedule_interval=<span class="string">'@daily'</span>,
+    catchup=<span class="keyword">False</span>,  <span class="comment"># Only runs current/future</span>
+) <span class="keyword">as</span> dag:
+    ...
+</pre>
+            </div>
+
+            <h3>Manual Backfill</h3>
+            <div class="code-block">
+<pre>
+<span class="comment"># Backfill from command line</span>
+airflow dags backfill \
+    --start-date 2024-01-01 \
+    --end-date 2024-01-31 \
+    my_dag
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Timetables (Airflow 2.2+)</h2>
+            <p>Timetables provide more flexible scheduling than cron expressions.</p>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.timetables.interval <span class="keyword">import</span> CronDataIntervalTimetable
+<span class="keyword">from</span> airflow.timetables.trigger <span class="keyword">import</span> CronTriggerTimetable
+
+<span class="comment"># Data interval timetable (traditional behavior)</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'data_interval_dag'</span>,
+    timetable=CronDataIntervalTimetable(
+        cron=<span class="string">'0 6 * * *'</span>,
+        timezone=<span class="string">'UTC'</span>,
+    ),
+    ...
+) <span class="keyword">as</span> dag:
+    ...
+
+<span class="comment"># Trigger timetable (run at specific time, no data interval)</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'trigger_dag'</span>,
+    timetable=CronTriggerTimetable(
+        cron=<span class="string">'0 6 * * *'</span>,
+        timezone=<span class="string">'America/New_York'</span>,
+    ),
+    ...
+) <span class="keyword">as</span> dag:
+    ...
+</pre>
+            </div>
+
+            <h3>Custom Timetable Example</h3>
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.timetables.base <span class="keyword">import</span> DagRunInfo, Timetable
+<span class="keyword">from</span> pendulum <span class="keyword">import</span> DateTime
+
+<span class="keyword">class</span> BusinessDaysTimetable(Timetable):
+    <span class="string">"""Run only on business days (Mon-Fri)."""</span>
+    
+    <span class="keyword">def</span> next_dagrun_info(self, *, last_automated_data_interval, restriction):
+        <span class="comment"># Custom logic to skip weekends</span>
+        ...
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Common Scheduling Patterns</h2>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Pattern</th>
+                        <th>Expression</th>
+                        <th>Description</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Every 5 minutes</td>
+                        <td><code>*/5 * * * *</code></td>
+                        <td>Runs at :00, :05, :10, etc.</td>
+                    </tr>
+                    <tr>
+                        <td>Business hours</td>
+                        <td><code>0 9-17 * * 1-5</code></td>
+                        <td>Hourly, 9am-5pm, Mon-Fri</td>
+                    </tr>
+                    <tr>
+                        <td>Twice daily</td>
+                        <td><code>0 6,18 * * *</code></td>
+                        <td>At 6am and 6pm</td>
+                    </tr>
+                    <tr>
+                        <td>Quarterly</td>
+                        <td><code>0 0 1 1,4,7,10 *</code></td>
+                        <td>First day of each quarter</td>
+                    </tr>
+                    <tr>
+                        <td>Last day of month</td>
+                        <td><code>0 0 L * *</code></td>
+                        <td>Midnight on last day</td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. What does the cron expression "0 6 * * 1" mean?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) Every day at 6am</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) Every Monday at 6am</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) Every hour on the 6th</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) January 6th at midnight</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. When does a daily DAG with start_date=Jan 1 first run?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) January 1st at midnight</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) January 2nd at midnight</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) Immediately when deployed</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) January 1st at noon</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">3. What does catchup=False do?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) Disables the DAG</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">B) Runs all missed DAG runs</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">C) Only runs current and future DAG runs</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) Pauses the DAG</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Cron expressions use 5 fields: minute, hour, day, month, weekday</li>
+                    <li>Use preset strings like <code>@daily</code> for common schedules</li>
+                    <li>DAGs run at the END of their data interval</li>
+                    <li>Set <code>catchup=False</code> to avoid running historical DAG runs</li>
+                    <li>Use Timetables for complex scheduling requirements</li>
+                    <li>Always consider timezone when scheduling</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <p>Now that you understand scheduling, let's learn about XComs and how tasks can communicate with each other.</p>
+            
+            <div class="nav-buttons">
+                <a href="../04-task-dependencies/index.html" class="btn btn-secondary">← Previous: Dependencies</a>
+                <a href="../06-xcoms/index.html" class="btn">Next: XComs →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.querySelector('pre');
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+        
+        function updateCron() {
+            const min = document.getElementById('cron-min').value;
+            const hour = document.getElementById('cron-hour').value;
+            const day = document.getElementById('cron-day').value;
+            const month = document.getElementById('cron-month').value;
+            const dow = document.getElementById('cron-dow').value;
+            
+            const expr = `${min} ${hour} ${day} ${month} ${dow}`;
+            const meaning = describeCron(min, hour, day, month, dow);
+            
+            document.getElementById('cron-result').innerHTML = 
+                `Expression: ${expr}\nMeaning: ${meaning}`;
+        }
+        
+        function describeCron(min, hour, day, month, dow) {
+            let desc = 'At ';
+            
+            if (min === '*') desc += 'every minute';
+            else if (min.includes('/')) desc += `every ${min.split('/')[1]} minutes`;
+            else desc += `minute ${min}`;
+            
+            if (hour === '*') desc += ' of every hour';
+            else if (hour.includes('/')) desc += ` every ${hour.split('/')[1]} hours`;
+            else desc += ` past hour ${hour}`;
+            
+            if (day !== '*') desc += ` on day ${day}`;
+            if (month !== '*') desc += ` in month ${month}`;
+            
+            const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+            if (dow !== '*') {
+                if (dow.includes('-')) {
+                    const [start, end] = dow.split('-');
+                    desc += ` on ${days[start]} through ${days[end]}`;
+                } else {
+                    desc += ` on ${days[dow]}`;
+                }
+            }
+            
+            return desc;
+        }
+        
+        function setPreset(expr) {
+            const parts = expr.split(' ');
+            document.getElementById('cron-min').value = parts[0];
+            document.getElementById('cron-hour').value = parts[1];
+            document.getElementById('cron-day').value = parts[2];
+            document.getElementById('cron-month').value = parts[3];
+            document.getElementById('cron-dow').value = parts[4];
+            updateCron();
+        }
+        
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

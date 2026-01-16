@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 09: TaskFlow API - Modern Airflow</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #6366f1; }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #e0e7ff 0%, #ddd6fe 100%);
+            border-left: 5px solid #6366f1;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .code-block .decorator { color: #fbd38d; }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .comparison-box {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 25px;
+        }
+        .comparison-box h4 { color: #6366f1; margin-bottom: 15px; }
+        .comparison-box.old { border-top: 5px solid #f56565; }
+        .comparison-box.new { border-top: 5px solid #48bb78; }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        .feature-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #6366f1;
+        }
+        .feature-card h4 { color: #6366f1; margin-bottom: 10px; }
+        .btn {
+            background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .quiz-container { background: #f7fafc; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #6366f1; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); border-radius: 5px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+        @media (max-width: 768px) {
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 09 of 20</div>
+            <h1>TaskFlow API - Modern Airflow</h1>
+            <p class="subtitle">Write cleaner DAGs with Python decorators</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 45%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>What is TaskFlow API?</h2>
+            <p>The TaskFlow API (introduced in Airflow 2.0) allows you to write DAGs using Python decorators, making your code cleaner and more Pythonic. It automatically handles XCom passing between tasks.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Benefits:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li>Cleaner, more readable code</li>
+                    <li>Automatic XCom handling</li>
+                    <li>Type hints support</li>
+                    <li>Implicit dependencies from function calls</li>
+                    <li>Less boilerplate code</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Traditional vs TaskFlow</h2>
+            
+            <div class="comparison-grid">
+                <div class="comparison-box old">
+                    <h4>Traditional Approach</h4>
+                    <div class="code-block">
+<pre>
+<span class="keyword">def</span> extract(**context):
+    data = [1, 2, 3]
+    <span class="keyword">return</span> data
+
+<span class="keyword">def</span> transform(**context):
+    ti = context[<span class="string">'ti'</span>]
+    data = ti.xcom_pull(task_ids=<span class="string">'extract'</span>)
+    <span class="keyword">return</span> [x * 2 <span class="keyword">for</span> x <span class="keyword">in</span> data]
+
+extract_task = PythonOperator(
+    task_id=<span class="string">'extract'</span>,
+    python_callable=extract,
+)
+
+transform_task = PythonOperator(
+    task_id=<span class="string">'transform'</span>,
+    python_callable=transform,
+)
+
+extract_task >> transform_task
+</pre>
+                    </div>
+                </div>
+                
+                <div class="comparison-box new">
+                    <h4>TaskFlow Approach</h4>
+                    <div class="code-block">
+<pre>
+<span class="decorator">@task</span>
+<span class="keyword">def</span> extract():
+    <span class="keyword">return</span> [1, 2, 3]
+
+<span class="decorator">@task</span>
+<span class="keyword">def</span> transform(data):
+    <span class="keyword">return</span> [x * 2 <span class="keyword">for</span> x <span class="keyword">in</span> data]
+
+<span class="comment"># Dependencies are automatic!</span>
+data = extract()
+result = transform(data)
+</pre>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Core Decorators</h2>
+            
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>@dag</h4>
+                    <p>Defines a DAG using a decorated function</p>
+                    <code>from airflow.decorators import dag</code>
+                </div>
+                <div class="feature-card">
+                    <h4>@task</h4>
+                    <p>Defines a task (replaces PythonOperator)</p>
+                    <code>from airflow.decorators import task</code>
+                </div>
+                <div class="feature-card">
+                    <h4>@task.branch</h4>
+                    <p>Defines a branching task</p>
+                    <code>@task.branch</code>
+                </div>
+                <div class="feature-card">
+                    <h4>@task.virtualenv</h4>
+                    <p>Runs task in a virtual environment</p>
+                    <code>@task.virtualenv</code>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Complete TaskFlow Example</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.decorators <span class="keyword">import</span> dag, task
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime
+
+<span class="decorator">@dag</span>(
+    dag_id=<span class="string">'taskflow_etl'</span>,
+    schedule_interval=<span class="string">'@daily'</span>,
+    start_date=datetime(2024, 1, 1),
+    catchup=<span class="keyword">False</span>,
+    tags=[<span class="string">'taskflow'</span>, <span class="string">'etl'</span>],
+)
+<span class="keyword">def</span> taskflow_etl():
+    
+    <span class="decorator">@task</span>
+    <span class="keyword">def</span> extract() -> dict:
+        <span class="string">"""Extract data from source."""</span>
+        <span class="keyword">return</span> {
+            <span class="string">"users"</span>: [1, 2, 3, 4, 5],
+            <span class="string">"orders"</span>: [100, 200, 300],
+        }
+    
+    <span class="decorator">@task</span>(multiple_outputs=<span class="keyword">True</span>)
+    <span class="keyword">def</span> transform(data: dict) -> dict:
+        <span class="string">"""Transform the data."""</span>
+        <span class="keyword">return</span> {
+            <span class="string">"user_count"</span>: len(data[<span class="string">"users"</span>]),
+            <span class="string">"order_total"</span>: sum(data[<span class="string">"orders"</span>]),
+        }
+    
+    <span class="decorator">@task</span>
+    <span class="keyword">def</span> load(user_count: int, order_total: int):
+        <span class="string">"""Load the results."""</span>
+        print(f<span class="string">"Users: {user_count}, Orders: {order_total}"</span>)
+    
+    <span class="comment"># Define the pipeline</span>
+    raw_data = extract()
+    transformed = transform(raw_data)
+    load(transformed[<span class="string">"user_count"</span>], transformed[<span class="string">"order_total"</span>])
+
+<span class="comment"># Instantiate the DAG</span>
+taskflow_etl()
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Advanced Features</h2>
+            
+            <h3>Multiple Outputs</h3>
+            <div class="code-block">
+<pre>
+<span class="decorator">@task</span>(multiple_outputs=<span class="keyword">True</span>)
+<span class="keyword">def</span> process() -> dict:
+    <span class="keyword">return</span> {
+        <span class="string">"result_a"</span>: 100,
+        <span class="string">"result_b"</span>: 200,
+    }
+
+<span class="comment"># Access individual outputs</span>
+results = process()
+task_a(results[<span class="string">"result_a"</span>])
+task_b(results[<span class="string">"result_b"</span>])
+</pre>
+            </div>
+
+            <h3>Branching with TaskFlow</h3>
+            <div class="code-block">
+<pre>
+<span class="decorator">@task.branch</span>
+<span class="keyword">def</span> choose_branch(value: int) -> str:
+    <span class="keyword">if</span> value > 50:
+        <span class="keyword">return</span> <span class="string">"high_value_task"</span>
+    <span class="keyword">return</span> <span class="string">"low_value_task"</span>
+
+<span class="decorator">@task</span>
+<span class="keyword">def</span> high_value_task():
+    print(<span class="string">"Processing high value"</span>)
+
+<span class="decorator">@task</span>
+<span class="keyword">def</span> low_value_task():
+    print(<span class="string">"Processing low value"</span>)
+</pre>
+            </div>
+
+            <h3>Mixing with Traditional Operators</h3>
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.operators.bash <span class="keyword">import</span> BashOperator
+
+<span class="decorator">@dag</span>(...)
+<span class="keyword">def</span> mixed_dag():
+    
+    <span class="decorator">@task</span>
+    <span class="keyword">def</span> python_task():
+        <span class="keyword">return</span> <span class="string">"data"</span>
+    
+    bash_task = BashOperator(
+        task_id=<span class="string">'bash_task'</span>,
+        bash_command=<span class="string">'echo "{{ ti.xcom_pull(task_ids=\'python_task\') }}"'</span>,
+    )
+    
+    python_task() >> bash_task
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. What is the main advantage of TaskFlow API?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) Faster execution</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) Automatic XCom handling and cleaner code</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) Better error handling</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) More operators available</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. Which decorator is used for branching in TaskFlow?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) @task.choose</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) @task.branch</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) @branch</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) @task.switch</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Use <code>@dag</code> and <code>@task</code> decorators for cleaner code</li>
+                    <li>XCom passing is automatic between decorated tasks</li>
+                    <li>Use <code>multiple_outputs=True</code> for dict returns</li>
+                    <li>Use <code>@task.branch</code> for branching logic</li>
+                    <li>TaskFlow can be mixed with traditional operators</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <div class="nav-buttons">
+                <a href="../08-sensors/index.html" class="btn btn-secondary">← Previous: Sensors</a>
+                <a href="../10-dynamic-dags/index.html" class="btn">Next: Dynamic DAGs →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

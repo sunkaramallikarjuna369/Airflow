@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 11: Branching and Conditional Logic</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #ec4899; }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            border-left: 5px solid #ec4899;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .branch-visual {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .branch-node {
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 5px;
+            font-weight: bold;
+        }
+        .branch-node.decision { background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); color: white; }
+        .branch-node.path { background: #e2e8f0; color: #4a5568; }
+        .branch-node.active { background: #48bb78; color: white; }
+        .branch-node.skipped { background: #cbd5e0; color: #718096; text-decoration: line-through; }
+        .btn {
+            background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .quiz-container { background: #f7fafc; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #ec4899; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #ec4899 0%, #f472b6 100%); border-radius: 5px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 11 of 20</div>
+            <h1>Branching and Conditional Logic</h1>
+            <p class="subtitle">Control workflow execution paths dynamically</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 55%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>What is Branching?</h2>
+            <p>Branching allows you to conditionally execute different paths in your DAG based on runtime conditions. Tasks not in the chosen branch are skipped.</p>
+            
+            <div class="branch-visual">
+                <div><span class="branch-node decision">Branch Decision</span></div>
+                <div style="margin: 15px 0;">↓</div>
+                <div>
+                    <span class="branch-node active">Path A (chosen)</span>
+                    <span class="branch-node skipped">Path B (skipped)</span>
+                </div>
+                <div style="margin: 15px 0;">↓</div>
+                <div><span class="branch-node path">Join (trigger_rule: none_failed_min_one_success)</span></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>BranchPythonOperator</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> BranchPythonOperator
+
+<span class="keyword">def</span> choose_branch(**context):
+    value = context[<span class="string">'ti'</span>].xcom_pull(task_ids=<span class="string">'get_value'</span>)
+    
+    <span class="keyword">if</span> value > 100:
+        <span class="keyword">return</span> <span class="string">'high_value_path'</span>
+    <span class="keyword">elif</span> value > 50:
+        <span class="keyword">return</span> <span class="string">'medium_value_path'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'low_value_path'</span>
+
+branch = BranchPythonOperator(
+    task_id=<span class="string">'branch'</span>,
+    python_callable=choose_branch,
+)
+
+<span class="comment"># Join task must handle skipped upstream tasks</span>
+join = EmptyOperator(
+    task_id=<span class="string">'join'</span>,
+    trigger_rule=<span class="string">'none_failed_min_one_success'</span>,
+)
+
+branch >> [high_value_path, medium_value_path, low_value_path] >> join
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>ShortCircuitOperator</h2>
+            <p>Skips all downstream tasks if the condition returns False.</p>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> ShortCircuitOperator
+
+<span class="keyword">def</span> check_should_run(**context):
+    <span class="comment"># Return True to continue, False to skip downstream</span>
+    <span class="keyword">return</span> context[<span class="string">'ds_nodash'</span>] != <span class="string">'20240101'</span>
+
+check = ShortCircuitOperator(
+    task_id=<span class="string">'check_should_run'</span>,
+    python_callable=check_should_run,
+)
+
+check >> task_a >> task_b >> task_c
+<span class="comment"># If check returns False, task_a, task_b, task_c are all skipped</span>
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>TaskFlow Branching</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.decorators <span class="keyword">import</span> dag, task
+
+<span class="decorator">@dag</span>(...)
+<span class="keyword">def</span> taskflow_branching():
+    
+    <span class="decorator">@task.branch</span>
+    <span class="keyword">def</span> decide(value: int) -> str:
+        <span class="keyword">if</span> value > 50:
+            <span class="keyword">return</span> <span class="string">'process_high'</span>
+        <span class="keyword">return</span> <span class="string">'process_low'</span>
+    
+    <span class="decorator">@task</span>
+    <span class="keyword">def</span> process_high():
+        print(<span class="string">"High value processing"</span>)
+    
+    <span class="decorator">@task</span>
+    <span class="keyword">def</span> process_low():
+        print(<span class="string">"Low value processing"</span>)
+    
+    decision = decide(75)
+    process_high()
+    process_low()
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Important: Join After Branching</h2>
+            
+            <div class="highlight-box">
+                <strong>Always use <code>trigger_rule='none_failed_min_one_success'</code></strong> for tasks that join after a branch. This ensures the task runs even when some upstream tasks are skipped.
+            </div>
+            
+            <div class="code-block">
+<pre>
+<span class="comment"># WRONG - will be skipped because not all upstream succeeded</span>
+join = EmptyOperator(task_id=<span class="string">'join'</span>)
+
+<span class="comment"># CORRECT - runs if at least one upstream succeeded</span>
+join = EmptyOperator(
+    task_id=<span class="string">'join'</span>,
+    trigger_rule=<span class="string">'none_failed_min_one_success'</span>,
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. What trigger rule should join tasks use after branching?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) all_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) none_failed_min_one_success</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) all_done</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) one_success</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. What does ShortCircuitOperator do when it returns False?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) Fails the DAG</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) Skips all downstream tasks</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) Retries the task</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) Continues normally</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Use <code>BranchPythonOperator</code> to choose between paths</li>
+                    <li>Use <code>ShortCircuitOperator</code> to skip all downstream tasks</li>
+                    <li>Use <code>@task.branch</code> for TaskFlow branching</li>
+                    <li>Always use <code>none_failed_min_one_success</code> for join tasks</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <div class="nav-buttons">
+                <a href="../10-dynamic-dags/index.html" class="btn btn-secondary">← Previous: Dynamic DAGs</a>
+                <a href="../12-subdags-taskgroups/index.html" class="btn">Next: SubDAGs & TaskGroups →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

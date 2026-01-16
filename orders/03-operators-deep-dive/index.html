@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 03: Operators Deep Dive</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.2rem;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #f5576c;
+        }
+        
+        h3 {
+            color: #4a5568;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0e6 100%);
+            border-left: 5px solid #f5576c;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .code-block .function { color: #63b3ed; }
+        .code-block .decorator { color: #fbd38d; }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+        
+        .operator-category {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .operator-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            border-left: 5px solid #f5576c;
+        }
+        
+        .operator-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .operator-card h4 {
+            color: #f5576c;
+            margin-bottom: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .operator-card .icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+        }
+        
+        .operator-card p {
+            font-size: 0.95rem;
+            color: #718096;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+        
+        .param-table th, .param-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        
+        .param-table th {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .param-table tr:hover {
+            background: #f7fafc;
+        }
+        
+        .param-table code {
+            background: #edf2f7;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+        
+        .provider-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .provider-item {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .provider-item:hover {
+            transform: scale(1.05);
+        }
+        
+        .provider-item .icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .interactive-demo {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .demo-output {
+            background: #1a202c;
+            color: #68d391;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            margin-top: 15px;
+            min-height: 100px;
+        }
+        
+        .quiz-container {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .quiz-question {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #f5576c;
+            background: #fff5f7;
+        }
+        
+        .quiz-option.correct {
+            border-color: #48bb78;
+            background: #c6f6d5;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #f56565;
+            background: #fed7d7;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .tip-box {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .operator-category { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 03 of 20</div>
+            <h1>Operators Deep Dive</h1>
+            <p class="subtitle">Master all the operators available in Apache Airflow</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 15%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>Operator Categories</h2>
+            <p>Airflow operators are organized into categories based on their functionality. Understanding these categories helps you choose the right operator for your task.</p>
+            
+            <div class="operator-category">
+                <div class="operator-card" onclick="showCategory('action')">
+                    <div class="icon">⚡</div>
+                    <h4>Action Operators</h4>
+                    <p>Execute actions like running scripts, calling APIs, or processing data.</p>
+                </div>
+                <div class="operator-card" onclick="showCategory('transfer')">
+                    <div class="icon">🔄</div>
+                    <h4>Transfer Operators</h4>
+                    <p>Move data between different systems and databases.</p>
+                </div>
+                <div class="operator-card" onclick="showCategory('sensor')">
+                    <div class="icon">👁️</div>
+                    <h4>Sensors</h4>
+                    <p>Wait for external conditions or events before proceeding.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>BashOperator</h2>
+            <p>The BashOperator executes bash commands or scripts. It's one of the most commonly used operators for running shell commands.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('bash-basic', this)">Basic Usage</button>
+                <button class="tab-btn" onclick="showTab('bash-advanced', this)">Advanced</button>
+                <button class="tab-btn" onclick="showTab('bash-params', this)">Parameters</button>
+            </div>
+            
+            <div id="bash-basic" class="tab-content active">
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.operators.bash <span class="keyword">import</span> BashOperator
+
+<span class="comment"># Simple command</span>
+task1 = BashOperator(
+    task_id=<span class="string">'print_date'</span>,
+    bash_command=<span class="string">'date'</span>,
+)
+
+<span class="comment"># Multiple commands</span>
+task2 = BashOperator(
+    task_id=<span class="string">'multiple_commands'</span>,
+    bash_command=<span class="string">'echo "Starting..." && sleep 2 && echo "Done!"'</span>,
+)
+
+<span class="comment"># Run a script</span>
+task3 = BashOperator(
+    task_id=<span class="string">'run_script'</span>,
+    bash_command=<span class="string">'/path/to/script.sh '</span>,  <span class="comment"># Note the trailing space!</span>
+)
+</pre>
+                </div>
+                
+                <div class="warning-box">
+                    <strong>Important:</strong> When running scripts, always add a trailing space after the script path. This is required due to how Jinja templating works in Airflow.
+                </div>
+            </div>
+            
+            <div id="bash-advanced" class="tab-content">
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="comment"># With environment variables</span>
+task = BashOperator(
+    task_id=<span class="string">'with_env'</span>,
+    bash_command=<span class="string">'echo "Hello $NAME, today is $DATE"'</span>,
+    env={
+        <span class="string">'NAME'</span>: <span class="string">'Airflow'</span>,
+        <span class="string">'DATE'</span>: <span class="string">'{{ ds }}'</span>,  <span class="comment"># Jinja template</span>
+    },
+)
+
+<span class="comment"># With working directory</span>
+task = BashOperator(
+    task_id=<span class="string">'with_cwd'</span>,
+    bash_command=<span class="string">'ls -la'</span>,
+    cwd=<span class="string">'/tmp/my_directory'</span>,
+)
+
+<span class="comment"># Capture output</span>
+task = BashOperator(
+    task_id=<span class="string">'capture_output'</span>,
+    bash_command=<span class="string">'echo "result_value"'</span>,
+    do_xcom_push=<span class="keyword">True</span>,  <span class="comment"># Push stdout to XCom</span>
+)
+
+<span class="comment"># Using Jinja templates</span>
+task = BashOperator(
+    task_id=<span class="string">'templated'</span>,
+    bash_command=<span class="string">'''
+        echo "Execution date: {{ ds }}"
+        echo "Previous date: {{ prev_ds }}"
+        echo "DAG ID: {{ dag.dag_id }}"
+    '''</span>,
+)
+</pre>
+                </div>
+            </div>
+            
+            <div id="bash-params" class="tab-content">
+                <table class="param-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>bash_command</code></td>
+                            <td>str</td>
+                            <td>The bash command to execute</td>
+                        </tr>
+                        <tr>
+                            <td><code>env</code></td>
+                            <td>dict</td>
+                            <td>Environment variables for the command</td>
+                        </tr>
+                        <tr>
+                            <td><code>cwd</code></td>
+                            <td>str</td>
+                            <td>Working directory for the command</td>
+                        </tr>
+                        <tr>
+                            <td><code>append_env</code></td>
+                            <td>bool</td>
+                            <td>Append env vars to existing environment</td>
+                        </tr>
+                        <tr>
+                            <td><code>output_encoding</code></td>
+                            <td>str</td>
+                            <td>Output encoding (default: utf-8)</td>
+                        </tr>
+                        <tr>
+                            <td><code>skip_on_exit_code</code></td>
+                            <td>int/list</td>
+                            <td>Exit codes that should skip the task</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>PythonOperator</h2>
+            <p>The PythonOperator executes Python callables (functions). It's the most flexible operator for custom logic.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showTab('python-basic', this)">Basic Usage</button>
+                <button class="tab-btn" onclick="showTab('python-context', this)">With Context</button>
+                <button class="tab-btn" onclick="showTab('python-params', this)">Parameters</button>
+            </div>
+            
+            <div id="python-basic" class="tab-content active">
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> PythonOperator
+
+<span class="comment"># Simple function</span>
+<span class="keyword">def</span> <span class="function">my_function</span>():
+    print(<span class="string">"Hello from Python!"</span>)
+    <span class="keyword">return</span> <span class="string">"Success"</span>
+
+task = PythonOperator(
+    task_id=<span class="string">'python_task'</span>,
+    python_callable=my_function,
+)
+
+<span class="comment"># With arguments</span>
+<span class="keyword">def</span> <span class="function">greet</span>(name, greeting=<span class="string">"Hello"</span>):
+    message = f<span class="string">"{greeting}, {name}!"</span>
+    print(message)
+    <span class="keyword">return</span> message
+
+task = PythonOperator(
+    task_id=<span class="string">'greet_task'</span>,
+    python_callable=greet,
+    op_args=[<span class="string">'World'</span>],           <span class="comment"># Positional args</span>
+    op_kwargs={<span class="string">'greeting'</span>: <span class="string">'Hi'</span>},  <span class="comment"># Keyword args</span>
+)
+</pre>
+                </div>
+            </div>
+            
+            <div id="python-context" class="tab-content">
+                <div class="code-block">
+                    <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="comment"># Accessing Airflow context</span>
+<span class="keyword">def</span> <span class="function">process_with_context</span>(**context):
+    <span class="comment"># Access execution date</span>
+    execution_date = context[<span class="string">'ds'</span>]
+    print(f<span class="string">"Execution date: {execution_date}"</span>)
+    
+    <span class="comment"># Access task instance for XCom</span>
+    ti = context[<span class="string">'ti'</span>]
+    
+    <span class="comment"># Pull data from previous task</span>
+    previous_data = ti.xcom_pull(task_ids=<span class="string">'previous_task'</span>)
+    
+    <span class="comment"># Access DAG run info</span>
+    dag_run = context[<span class="string">'dag_run'</span>]
+    run_id = context[<span class="string">'run_id'</span>]
+    
+    <span class="comment"># Access params passed to DAG</span>
+    params = context[<span class="string">'params'</span>]
+    
+    <span class="keyword">return</span> {<span class="string">'processed'</span>: <span class="keyword">True</span>}
+
+task = PythonOperator(
+    task_id=<span class="string">'context_task'</span>,
+    python_callable=process_with_context,
+)
+
+<span class="comment"># Available context variables:</span>
+<span class="comment"># ds, ds_nodash - execution date as string</span>
+<span class="comment"># ts, ts_nodash - execution timestamp</span>
+<span class="comment"># prev_ds, next_ds - previous/next execution dates</span>
+<span class="comment"># dag, task, ti - DAG, Task, TaskInstance objects</span>
+<span class="comment"># params - parameters passed to DAG run</span>
+<span class="comment"># var - access to Variables</span>
+<span class="comment"># conn - access to Connections</span>
+</pre>
+                </div>
+            </div>
+            
+            <div id="python-params" class="tab-content">
+                <table class="param-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><code>python_callable</code></td>
+                            <td>callable</td>
+                            <td>The Python function to execute</td>
+                        </tr>
+                        <tr>
+                            <td><code>op_args</code></td>
+                            <td>list</td>
+                            <td>Positional arguments for the callable</td>
+                        </tr>
+                        <tr>
+                            <td><code>op_kwargs</code></td>
+                            <td>dict</td>
+                            <td>Keyword arguments for the callable</td>
+                        </tr>
+                        <tr>
+                            <td><code>templates_dict</code></td>
+                            <td>dict</td>
+                            <td>Dictionary of templates to render</td>
+                        </tr>
+                        <tr>
+                            <td><code>templates_exts</code></td>
+                            <td>list</td>
+                            <td>File extensions to render as templates</td>
+                        </tr>
+                        <tr>
+                            <td><code>show_return_value_in_logs</code></td>
+                            <td>bool</td>
+                            <td>Show return value in logs (default: True)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>EmailOperator</h2>
+            <p>Send emails from your DAGs for notifications, reports, or alerts.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.operators.email <span class="keyword">import</span> EmailOperator
+
+<span class="comment"># Basic email</span>
+send_email = EmailOperator(
+    task_id=<span class="string">'send_notification'</span>,
+    to=<span class="string">'user@example.com'</span>,
+    subject=<span class="string">'DAG {{ dag.dag_id }} completed'</span>,
+    html_content=<span class="string">'''
+        &lt;h1&gt;Pipeline Complete&lt;/h1&gt;
+        &lt;p&gt;Execution date: {{ ds }}&lt;/p&gt;
+        &lt;p&gt;Status: Success&lt;/p&gt;
+    '''</span>,
+)
+
+<span class="comment"># With attachments and CC</span>
+send_report = EmailOperator(
+    task_id=<span class="string">'send_report'</span>,
+    to=[<span class="string">'user1@example.com'</span>, <span class="string">'user2@example.com'</span>],
+    cc=[<span class="string">'manager@example.com'</span>],
+    bcc=[<span class="string">'archive@example.com'</span>],
+    subject=<span class="string">'Daily Report - {{ ds }}'</span>,
+    html_content=<span class="string">'&lt;p&gt;Please find the attached report.&lt;/p&gt;'</span>,
+    files=[<span class="string">'/path/to/report.pdf'</span>],
+)
+</pre>
+            </div>
+            
+            <div class="tip-box">
+                <strong>Tip:</strong> Configure SMTP settings in airflow.cfg or use environment variables. You'll need to set smtp_host, smtp_user, smtp_password, etc.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>BranchPythonOperator</h2>
+            <p>Implement conditional logic in your DAGs by choosing which downstream task(s) to execute.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> BranchPythonOperator
+<span class="keyword">from</span> airflow.operators.empty <span class="keyword">import</span> EmptyOperator
+
+<span class="keyword">def</span> <span class="function">choose_branch</span>(**context):
+    <span class="comment"># Get execution date</span>
+    execution_date = context[<span class="string">'execution_date'</span>]
+    
+    <span class="comment"># Branch based on day of week</span>
+    <span class="keyword">if</span> execution_date.weekday() < 5:  <span class="comment"># Monday-Friday</span>
+        <span class="keyword">return</span> <span class="string">'weekday_task'</span>
+    <span class="keyword">else</span>:
+        <span class="keyword">return</span> <span class="string">'weekend_task'</span>
+
+<span class="keyword">def</span> <span class="function">choose_multiple</span>(**context):
+    <span class="comment"># Return multiple task IDs to run in parallel</span>
+    <span class="keyword">return</span> [<span class="string">'task_a'</span>, <span class="string">'task_b'</span>]
+
+<span class="comment"># Create branch operator</span>
+branch = BranchPythonOperator(
+    task_id=<span class="string">'branch'</span>,
+    python_callable=choose_branch,
+)
+
+weekday = EmptyOperator(task_id=<span class="string">'weekday_task'</span>)
+weekend = EmptyOperator(task_id=<span class="string">'weekend_task'</span>)
+join = EmptyOperator(task_id=<span class="string">'join'</span>, trigger_rule=<span class="string">'none_failed_min_one_success'</span>)
+
+branch >> [weekday, weekend] >> join
+</pre>
+            </div>
+            
+            <div class="highlight-box">
+                <strong>Note:</strong> Tasks not selected by the branch will be skipped. Use <code>trigger_rule='none_failed_min_one_success'</code> on downstream tasks to handle skipped upstream tasks.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>ShortCircuitOperator</h2>
+            <p>Skip all downstream tasks if a condition is not met.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> ShortCircuitOperator
+
+<span class="keyword">def</span> <span class="function">check_condition</span>(**context):
+    <span class="comment"># Return True to continue, False to skip downstream</span>
+    data_exists = check_if_data_exists()
+    <span class="keyword">return</span> data_exists
+
+check = ShortCircuitOperator(
+    task_id=<span class="string">'check_data'</span>,
+    python_callable=check_condition,
+)
+
+process = PythonOperator(
+    task_id=<span class="string">'process_data'</span>,
+    python_callable=process_data,
+)
+
+<span class="comment"># If check returns False, process_data will be skipped</span>
+check >> process
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Provider Operators</h2>
+            <p>Airflow providers extend functionality with operators for various services. Install providers with pip:</p>
+            
+            <div class="code-block">
+<pre>
+pip install apache-airflow-providers-amazon
+pip install apache-airflow-providers-google
+pip install apache-airflow-providers-postgres
+pip install apache-airflow-providers-http
+</pre>
+            </div>
+            
+            <h3>Popular Provider Operators</h3>
+            <div class="provider-grid">
+                <div class="provider-item">
+                    <div class="icon">☁️</div>
+                    <strong>AWS</strong>
+                    <p>S3, Lambda, EMR, Redshift</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🌐</div>
+                    <strong>GCP</strong>
+                    <p>BigQuery, GCS, Dataflow</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🔷</div>
+                    <strong>Azure</strong>
+                    <p>Blob, Data Factory, Synapse</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🐘</div>
+                    <strong>PostgreSQL</strong>
+                    <p>SQL queries, data transfer</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🌊</div>
+                    <strong>Snowflake</strong>
+                    <p>SQL, data loading</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🔗</div>
+                    <strong>HTTP</strong>
+                    <p>REST API calls</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">📨</div>
+                    <strong>Slack</strong>
+                    <p>Notifications, alerts</p>
+                </div>
+                <div class="provider-item">
+                    <div class="icon">🐳</div>
+                    <strong>Docker</strong>
+                    <p>Container execution</p>
+                </div>
+            </div>
+            
+            <h3>Example: HTTP Operator</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.providers.http.operators.http <span class="keyword">import</span> SimpleHttpOperator
+<span class="keyword">import</span> json
+
+<span class="comment"># GET request</span>
+get_data = SimpleHttpOperator(
+    task_id=<span class="string">'get_api_data'</span>,
+    http_conn_id=<span class="string">'my_api'</span>,  <span class="comment"># Connection ID from Airflow UI</span>
+    endpoint=<span class="string">'api/v1/data'</span>,
+    method=<span class="string">'GET'</span>,
+    headers={<span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>},
+    response_filter=<span class="keyword">lambda</span> response: json.loads(response.text),
+)
+
+<span class="comment"># POST request</span>
+post_data = SimpleHttpOperator(
+    task_id=<span class="string">'post_api_data'</span>,
+    http_conn_id=<span class="string">'my_api'</span>,
+    endpoint=<span class="string">'api/v1/submit'</span>,
+    method=<span class="string">'POST'</span>,
+    data=json.dumps({<span class="string">'key'</span>: <span class="string">'value'</span>}),
+    headers={<span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>},
+)
+</pre>
+            </div>
+            
+            <h3>Example: PostgreSQL Operator</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.providers.postgres.operators.postgres <span class="keyword">import</span> PostgresOperator
+
+<span class="comment"># Execute SQL</span>
+create_table = PostgresOperator(
+    task_id=<span class="string">'create_table'</span>,
+    postgres_conn_id=<span class="string">'my_postgres'</span>,
+    sql=<span class="string">'''
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            name VARCHAR(100),
+            created_at TIMESTAMP DEFAULT NOW()
+        );
+    '''</span>,
+)
+
+<span class="comment"># Execute SQL from file</span>
+run_query = PostgresOperator(
+    task_id=<span class="string">'run_query'</span>,
+    postgres_conn_id=<span class="string">'my_postgres'</span>,
+    sql=<span class="string">'sql/my_query.sql'</span>,  <span class="comment"># Path relative to DAG file</span>
+)
+
+<span class="comment"># With parameters</span>
+insert_data = PostgresOperator(
+    task_id=<span class="string">'insert_data'</span>,
+    postgres_conn_id=<span class="string">'my_postgres'</span>,
+    sql=<span class="string">"INSERT INTO users (name) VALUES (%(name)s)"</span>,
+    parameters={<span class="string">'name'</span>: <span class="string">'John Doe'</span>},
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Creating Custom Operators</h2>
+            <p>When built-in operators don't meet your needs, create custom operators by extending BaseOperator.</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> airflow.models.baseoperator <span class="keyword">import</span> BaseOperator
+<span class="keyword">from</span> airflow.utils.decorators <span class="keyword">import</span> apply_defaults
+
+<span class="keyword">class</span> <span class="function">MyCustomOperator</span>(BaseOperator):
+    <span class="string">"""
+    Custom operator that does something specific.
+    
+    :param my_param: Description of parameter
+    :param another_param: Another parameter
+    """</span>
+    
+    <span class="comment"># Define template fields for Jinja rendering</span>
+    template_fields = [<span class="string">'my_param'</span>]
+    
+    <span class="comment"># Define UI color</span>
+    ui_color = <span class="string">'#f0ede4'</span>
+    
+    <span class="decorator">@apply_defaults</span>
+    <span class="keyword">def</span> <span class="function">__init__</span>(
+        self,
+        my_param: str,
+        another_param: int = 10,
+        **kwargs
+    ):
+        <span class="keyword">super</span>().__init__(**kwargs)
+        self.my_param = my_param
+        self.another_param = another_param
+    
+    <span class="keyword">def</span> <span class="function">execute</span>(self, context):
+        <span class="string">"""Main execution method."""</span>
+        self.log.info(f<span class="string">"Executing with param: {self.my_param}"</span>)
+        
+        <span class="comment"># Access context</span>
+        execution_date = context[<span class="string">'ds'</span>]
+        
+        <span class="comment"># Do your custom logic here</span>
+        result = self._do_something()
+        
+        <span class="comment"># Return value is pushed to XCom</span>
+        <span class="keyword">return</span> result
+    
+    <span class="keyword">def</span> <span class="function">_do_something</span>(self):
+        <span class="string">"""Helper method."""</span>
+        <span class="keyword">return</span> {<span class="string">'status'</span>: <span class="string">'success'</span>}
+
+<span class="comment"># Usage</span>
+task = MyCustomOperator(
+    task_id=<span class="string">'custom_task'</span>,
+    my_param=<span class="string">'{{ ds }}'</span>,  <span class="comment"># Templated</span>
+    another_param=20,
+)
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Interactive Demo: Operator Selector</h2>
+            <p>Select a use case to see which operator is best suited:</p>
+            
+            <div class="interactive-demo">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                    <button class="btn" onclick="showRecommendation('script')">Run a Shell Script</button>
+                    <button class="btn" onclick="showRecommendation('api')">Call REST API</button>
+                    <button class="btn" onclick="showRecommendation('sql')">Execute SQL</button>
+                    <button class="btn" onclick="showRecommendation('conditional')">Conditional Logic</button>
+                    <button class="btn" onclick="showRecommendation('wait')">Wait for File</button>
+                </div>
+                
+                <div id="recommendation" class="demo-output">
+                    Select a use case above to see the recommended operator...
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container" id="quiz1">
+                <div class="quiz-question">1. Which operator would you use to execute a Python function?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) BashOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) PythonOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) EmptyOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) EmailOperator</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container" id="quiz2">
+                <div class="quiz-question">2. What does BranchPythonOperator return to determine the next task?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) True or False</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) Task ID(s) to execute</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) A number</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) Nothing</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container" id="quiz3">
+                <div class="quiz-question">3. Why should you add a trailing space when running scripts with BashOperator?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) It's a Python requirement</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) Due to Jinja templating behavior</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) For better readability</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) It's optional</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li><strong>BashOperator:</strong> Execute shell commands and scripts</li>
+                    <li><strong>PythonOperator:</strong> Run Python functions with full context access</li>
+                    <li><strong>BranchPythonOperator:</strong> Implement conditional workflow logic</li>
+                    <li><strong>ShortCircuitOperator:</strong> Skip downstream tasks based on conditions</li>
+                    <li><strong>Provider Operators:</strong> Extend Airflow with cloud and service integrations</li>
+                    <li><strong>Custom Operators:</strong> Create reusable operators for specific needs</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <p>Now that you understand operators, let's learn how to control task execution flow with dependencies and trigger rules.</p>
+            
+            <div class="nav-buttons">
+                <a href="../02-core-concepts/index.html" class="btn btn-secondary">← Previous: Core Concepts</a>
+                <a href="../04-task-dependencies/index.html" class="btn">Next: Task Dependencies →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.querySelector('pre');
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+        
+        function showTab(tabId, btn) {
+            const parent = btn.closest('.section');
+            parent.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            parent.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            btn.classList.add('active');
+        }
+        
+        function showCategory(category) {
+            const info = {
+                action: 'Action operators perform tasks like running scripts, executing queries, or calling APIs.',
+                transfer: 'Transfer operators move data between systems, like S3ToRedshiftOperator or GCSToLocalFilesystemOperator.',
+                sensor: 'Sensors wait for external conditions, like a file appearing or an API returning a specific value.'
+            };
+            alert(info[category]);
+        }
+        
+        const recommendations = {
+            script: `<strong>Recommended: BashOperator</strong>
+
+from airflow.operators.bash import BashOperator
+
+task = BashOperator(
+    task_id='run_script',
+    bash_command='/path/to/script.sh ',
+    env={'VAR': 'value'},
+)`,
+            api: `<strong>Recommended: SimpleHttpOperator</strong>
+
+from airflow.providers.http.operators.http import SimpleHttpOperator
+
+task = SimpleHttpOperator(
+    task_id='call_api',
+    http_conn_id='my_api',
+    endpoint='api/v1/data',
+    method='GET',
+)`,
+            sql: `<strong>Recommended: SQLExecuteQueryOperator</strong>
+
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
+
+task = SQLExecuteQueryOperator(
+    task_id='run_query',
+    conn_id='my_database',
+    sql='SELECT * FROM table',
+)`,
+            conditional: `<strong>Recommended: BranchPythonOperator</strong>
+
+from airflow.operators.python import BranchPythonOperator
+
+def choose_path(**context):
+    if condition:
+        return 'task_a'
+    return 'task_b'
+
+branch = BranchPythonOperator(
+    task_id='branch',
+    python_callable=choose_path,
+)`,
+            wait: `<strong>Recommended: FileSensor</strong>
+
+from airflow.sensors.filesystem import FileSensor
+
+wait_for_file = FileSensor(
+    task_id='wait_for_file',
+    filepath='/path/to/file.csv',
+    poke_interval=60,
+    timeout=3600,
+)`
+        };
+        
+        function showRecommendation(useCase) {
+            document.getElementById('recommendation').innerHTML = '<pre>' + recommendations[useCase] + '</pre>';
+        }
+        
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

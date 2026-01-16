@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 19: Data-Aware Scheduling (Datasets)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        h1 { color: #2d3748; font-size: 2.5rem; margin-bottom: 15px; }
+        .subtitle { color: #718096; font-size: 1.2rem; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { color: #2d3748; font-size: 1.8rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #dc2626; }
+        h3 { color: #4a5568; font-size: 1.3rem; margin: 25px 0 15px 0; }
+        p { margin-bottom: 15px; color: #4a5568; }
+        .highlight-box {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            border-left: 5px solid #dc2626;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+        }
+        .code-block .comment { color: #718096; }
+        .code-block .keyword { color: #f687b3; }
+        .code-block .string { color: #68d391; }
+        .dataset-visual {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        .dataset-node {
+            display: inline-block;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px;
+            font-weight: bold;
+        }
+        .dataset-node.producer { background: linear-gradient(135deg, #10b981 0%, #34d399 100%); color: white; }
+        .dataset-node.dataset { background: linear-gradient(135deg, #dc2626 0%, #f87171 100%); color: white; }
+        .dataset-node.consumer { background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%); color: white; }
+        .btn {
+            background: linear-gradient(135deg, #dc2626 0%, #f87171 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s;
+            margin: 5px;
+        }
+        .btn:hover { transform: translateY(-3px); }
+        .btn-secondary { background: #e2e8f0; color: #4a5568; }
+        .quiz-container { background: #f7fafc; border-radius: 15px; padding: 30px; margin: 20px 0; }
+        .quiz-question { font-weight: bold; color: #2d3748; margin-bottom: 20px; }
+        .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .quiz-option:hover { border-color: #dc2626; }
+        .quiz-option.correct { border-color: #48bb78; background: #c6f6d5; }
+        .quiz-option.incorrect { border-color: #f56565; background: #fed7d7; }
+        .progress-bar { width: 100%; height: 10px; background: #e2e8f0; border-radius: 5px; margin: 20px 0; }
+        .progress-fill { height: 100%; background: linear-gradient(135deg, #dc2626 0%, #f87171 100%); border-radius: 5px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; flex-wrap: wrap; gap: 10px; }
+        footer { text-align: center; padding: 20px; color: white; }
+        footer a { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 19 of 20</div>
+            <h1>Data-Aware Scheduling (Datasets)</h1>
+            <p class="subtitle">Modern feature for data-driven DAG dependencies</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 95%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>What are Datasets?</h2>
+            <p>Datasets (introduced in Airflow 2.4) enable data-aware scheduling. Instead of time-based triggers, DAGs can be triggered when upstream DAGs update specific datasets.</p>
+            
+            <div class="dataset-visual">
+                <div><span class="dataset-node producer">Producer DAG</span></div>
+                <div style="margin: 10px 0;">↓ updates</div>
+                <div><span class="dataset-node dataset">Dataset (s3://bucket/data.csv)</span></div>
+                <div style="margin: 10px 0;">↓ triggers</div>
+                <div><span class="dataset-node consumer">Consumer DAG</span></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Defining Datasets</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.datasets <span class="keyword">import</span> Dataset
+
+<span class="comment"># Define datasets (URIs are logical identifiers)</span>
+sales_data = Dataset(<span class="string">"s3://bucket/sales/daily.csv"</span>)
+inventory_data = Dataset(<span class="string">"s3://bucket/inventory/current.parquet"</span>)
+analytics_table = Dataset(<span class="string">"postgres://db/analytics.summary"</span>)
+</pre>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Note:</strong> Dataset URIs are logical identifiers. Airflow doesn't validate or interact with the actual data location.
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Producer DAG</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow <span class="keyword">import</span> DAG
+<span class="keyword">from</span> airflow.datasets <span class="keyword">import</span> Dataset
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> PythonOperator
+
+sales_data = Dataset(<span class="string">"s3://bucket/sales/daily.csv"</span>)
+
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">"producer_dag"</span>,
+    schedule_interval=<span class="string">"@daily"</span>,
+    ...
+) <span class="keyword">as</span> dag:
+    
+    <span class="comment"># This task produces the dataset</span>
+    produce = PythonOperator(
+        task_id=<span class="string">"produce_sales_data"</span>,
+        python_callable=generate_sales_data,
+        outlets=[sales_data],  <span class="comment"># Mark as dataset producer</span>
+    )
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Consumer DAG</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow <span class="keyword">import</span> DAG
+<span class="keyword">from</span> airflow.datasets <span class="keyword">import</span> Dataset
+
+sales_data = Dataset(<span class="string">"s3://bucket/sales/daily.csv"</span>)
+
+<span class="comment"># DAG triggers when sales_data is updated</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">"consumer_dag"</span>,
+    schedule=[sales_data],  <span class="comment"># Data-aware scheduling</span>
+    ...
+) <span class="keyword">as</span> dag:
+    
+    process = PythonOperator(
+        task_id=<span class="string">"process_sales"</span>,
+        python_callable=process_sales_data,
+    )
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Multiple Dataset Dependencies</h2>
+            
+            <div class="code-block">
+<pre>
+sales_data = Dataset(<span class="string">"s3://bucket/sales.csv"</span>)
+inventory_data = Dataset(<span class="string">"s3://bucket/inventory.csv"</span>)
+
+<span class="comment"># Trigger when BOTH datasets are updated</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">"combined_consumer"</span>,
+    schedule=[sales_data, inventory_data],  <span class="comment"># AND logic</span>
+    ...
+) <span class="keyword">as</span> dag:
+    ...
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>TaskFlow with Datasets</h2>
+            
+            <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.decorators <span class="keyword">import</span> dag, task
+<span class="keyword">from</span> airflow.datasets <span class="keyword">import</span> Dataset
+
+my_dataset = Dataset(<span class="string">"s3://bucket/output.json"</span>)
+
+<span class="decorator">@dag</span>(schedule=<span class="string">"@daily"</span>, ...)
+<span class="keyword">def</span> producer():
+    
+    <span class="decorator">@task</span>(outlets=[my_dataset])
+    <span class="keyword">def</span> produce_data():
+        <span class="comment"># Generate and save data</span>
+        <span class="keyword">return</span> {<span class="string">"status"</span>: <span class="string">"complete"</span>}
+    
+    produce_data()
+
+producer()
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">1. How do you mark a task as a dataset producer?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) produces=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">B) outlets=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">C) outputs=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) datasets=[dataset]</div>
+                </div>
+            </div>
+            
+            <div class="quiz-container">
+                <div class="quiz-question">2. How do you schedule a DAG to trigger on dataset updates?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">A) trigger_on=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">B) depends_on=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">C) schedule=[dataset]</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">D) inlets=[dataset]</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li>Datasets enable data-aware scheduling</li>
+                    <li>Use <code>outlets</code> to mark tasks as producers</li>
+                    <li>Use <code>schedule=[dataset]</code> for consumers</li>
+                    <li>Multiple datasets use AND logic</li>
+                    <li>Dataset URIs are logical identifiers</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <div class="nav-buttons">
+                <a href="../18-rest-api/index.html" class="btn btn-secondary">← Previous: REST API</a>
+                <a href="../20-advanced-patterns/index.html" class="btn">Next: Advanced Patterns →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        function checkAnswer(element, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) opt.classList.add('correct');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

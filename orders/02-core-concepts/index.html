@@ -1,0 +1,1130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Module 02: Core Concepts - DAGs, Tasks, and Operators</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        
+        .module-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+        
+        h1 {
+            color: #2d3748;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+        
+        .subtitle {
+            color: #718096;
+            font-size: 1.2rem;
+        }
+        
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        h2 {
+            color: #2d3748;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #11998e;
+        }
+        
+        h3 {
+            color: #4a5568;
+            font-size: 1.3rem;
+            margin: 25px 0 15px 0;
+        }
+        
+        p {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #d4f5e9 0%, #a8e6cf 100%);
+            border-left: 5px solid #11998e;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffeeba 100%);
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        
+        .code-block {
+            background: #1a202c;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            overflow-x: auto;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .code-block .comment {
+            color: #718096;
+        }
+        
+        .code-block .keyword {
+            color: #f687b3;
+        }
+        
+        .code-block .string {
+            color: #68d391;
+        }
+        
+        .code-block .function {
+            color: #63b3ed;
+        }
+        
+        .code-block .decorator {
+            color: #fbd38d;
+        }
+        
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+        
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+        
+        .dag-visualization {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .dag-node {
+            display: inline-block;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            margin: 10px;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            min-width: 120px;
+        }
+        
+        .dag-node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.4);
+        }
+        
+        .dag-node.running {
+            animation: pulse 1s infinite;
+        }
+        
+        .dag-node.success {
+            background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+        }
+        
+        .dag-node.failed {
+            background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
+        }
+        
+        .dag-arrow {
+            display: inline-block;
+            color: #11998e;
+            font-size: 1.5rem;
+            margin: 0 5px;
+            vertical-align: middle;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .concept-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin: 15px 0;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-left: 5px solid #11998e;
+        }
+        
+        .concept-card h4 {
+            color: #11998e;
+            margin-bottom: 10px;
+        }
+        
+        .operator-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+        
+        .operator-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            cursor: pointer;
+        }
+        
+        .operator-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .operator-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .operator-card h4 {
+            color: #2d3748;
+            margin-bottom: 8px;
+        }
+        
+        .operator-card p {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+        
+        .interactive-dag {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .dag-controls {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+        
+        .btn-secondary:hover {
+            background: #cbd5e0;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .task-status {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .status-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .status-dot.pending { background: #cbd5e0; }
+        .status-dot.running { background: #4299e1; }
+        .status-dot.success { background: #48bb78; }
+        .status-dot.failed { background: #f56565; }
+        
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .tab-btn {
+            padding: 10px 20px;
+            border: none;
+            background: #e2e8f0;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .tab-btn.active {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .quiz-container {
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+        
+        .quiz-question {
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .quiz-option {
+            background: white;
+            border: 2px solid #e2e8f0;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .quiz-option:hover {
+            border-color: #11998e;
+            background: #f0fff4;
+        }
+        
+        .quiz-option.correct {
+            border-color: #48bb78;
+            background: #c6f6d5;
+        }
+        
+        .quiz-option.incorrect {
+            border-color: #f56565;
+            background: #fed7d7;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 5px;
+            transition: width 0.5s;
+        }
+        
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .lifecycle-diagram {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+        }
+        
+        .lifecycle-stage {
+            background: white;
+            border: 3px solid #11998e;
+            border-radius: 50%;
+            width: 100px;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .lifecycle-stage:hover {
+            background: #11998e;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .lifecycle-stage.active {
+            background: #11998e;
+            color: white;
+        }
+        
+        .lifecycle-arrow {
+            color: #11998e;
+            font-size: 1.5rem;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        footer a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        @media (max-width: 768px) {
+            h1 { font-size: 1.8rem; }
+            .dag-visualization { overflow-x: auto; }
+            .lifecycle-diagram { flex-direction: column; }
+            .lifecycle-arrow { transform: rotate(90deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="module-badge">Module 02 of 20</div>
+            <h1>Core Concepts: DAGs, Tasks, and Operators</h1>
+            <p class="subtitle">Understanding the fundamental building blocks of Airflow</p>
+            <div class="progress-bar">
+                <div class="progress-fill" style="width: 10%"></div>
+            </div>
+        </header>
+
+        <section class="section">
+            <h2>What is a DAG?</h2>
+            <p>A <strong>DAG (Directed Acyclic Graph)</strong> is the core concept in Airflow. It represents a workflow - a collection of tasks organized with dependencies and relationships to say how they should run.</p>
+            
+            <div class="highlight-box">
+                <strong>Key Properties of a DAG:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Directed:</strong> Tasks have a defined direction of execution (upstream → downstream)</li>
+                    <li><strong>Acyclic:</strong> No circular dependencies - tasks cannot depend on themselves</li>
+                    <li><strong>Graph:</strong> A collection of nodes (tasks) connected by edges (dependencies)</li>
+                </ul>
+            </div>
+
+            <h3>Visual Representation</h3>
+            <div class="dag-visualization">
+                <div class="dag-node" id="node1">Extract</div>
+                <span class="dag-arrow">→</span>
+                <div class="dag-node" id="node2">Transform</div>
+                <span class="dag-arrow">→</span>
+                <div class="dag-node" id="node3">Load</div>
+            </div>
+            <p style="text-align: center; color: #718096;">A simple ETL DAG with three sequential tasks</p>
+
+            <h3>DAG Definition in Python</h3>
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timedelta
+<span class="keyword">from</span> airflow <span class="keyword">import</span> DAG
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> PythonOperator
+
+<span class="comment"># Define default arguments for all tasks</span>
+default_args = {
+    <span class="string">'owner'</span>: <span class="string">'data_team'</span>,
+    <span class="string">'depends_on_past'</span>: <span class="keyword">False</span>,
+    <span class="string">'retries'</span>: 1,
+    <span class="string">'retry_delay'</span>: timedelta(minutes=5),
+}
+
+<span class="comment"># Create the DAG using context manager</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'my_first_dag'</span>,
+    default_args=default_args,
+    description=<span class="string">'A simple example DAG'</span>,
+    schedule_interval=<span class="string">'@daily'</span>,
+    start_date=datetime(2024, 1, 1),
+    catchup=<span class="keyword">False</span>,
+    tags=[<span class="string">'example'</span>, <span class="string">'learning'</span>],
+) <span class="keyword">as</span> dag:
+    <span class="comment"># Tasks are defined here</span>
+    <span class="keyword">pass</span>
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>DAG Parameters Explained</h2>
+            
+            <div class="concept-card">
+                <h4>dag_id</h4>
+                <p>A unique identifier for the DAG. Must be unique across all DAGs in your Airflow instance. Use descriptive names like <code>etl_sales_daily</code> or <code>ml_model_training</code>.</p>
+            </div>
+            
+            <div class="concept-card">
+                <h4>schedule_interval</h4>
+                <p>Defines how often the DAG runs. Can be a cron expression, timedelta, or preset:</p>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><code>@daily</code> - Run once a day at midnight</li>
+                    <li><code>@hourly</code> - Run once an hour</li>
+                    <li><code>@weekly</code> - Run once a week</li>
+                    <li><code>0 6 * * *</code> - Cron: Run at 6 AM daily</li>
+                    <li><code>timedelta(hours=2)</code> - Run every 2 hours</li>
+                    <li><code>None</code> - Only trigger manually</li>
+                </ul>
+            </div>
+            
+            <div class="concept-card">
+                <h4>start_date</h4>
+                <p>The date from which the scheduler will attempt to backfill. Should be a static date, not <code>datetime.now()</code>. The first DAG run will be at <code>start_date + schedule_interval</code>.</p>
+            </div>
+            
+            <div class="concept-card">
+                <h4>catchup</h4>
+                <p>If <code>True</code>, Airflow will run the DAG for all intervals between <code>start_date</code> and now. Set to <code>False</code> to only run for the current interval.</p>
+            </div>
+            
+            <div class="concept-card">
+                <h4>default_args</h4>
+                <p>A dictionary of default parameters applied to all tasks in the DAG. Common settings include owner, retries, retry_delay, and email notifications.</p>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>What is a Task?</h2>
+            <p>A <strong>Task</strong> is a unit of work within a DAG. Each task represents a single operation like running a script, executing a query, or calling an API. Tasks are created by instantiating operators.</p>
+            
+            <div class="highlight-box">
+                <strong>Task vs Task Instance:</strong>
+                <ul style="margin-left: 20px; margin-top: 10px;">
+                    <li><strong>Task:</strong> The definition of work to be done (template)</li>
+                    <li><strong>Task Instance:</strong> A specific run of a task for a particular execution date</li>
+                </ul>
+            </div>
+
+            <h3>Task Lifecycle</h3>
+            <div class="interactive-dag">
+                <div class="lifecycle-diagram">
+                    <div class="lifecycle-stage" onclick="showLifecycleInfo('none')">
+                        <span>none</span>
+                    </div>
+                    <span class="lifecycle-arrow">→</span>
+                    <div class="lifecycle-stage" onclick="showLifecycleInfo('scheduled')">
+                        <span>scheduled</span>
+                    </div>
+                    <span class="lifecycle-arrow">→</span>
+                    <div class="lifecycle-stage" onclick="showLifecycleInfo('queued')">
+                        <span>queued</span>
+                    </div>
+                    <span class="lifecycle-arrow">→</span>
+                    <div class="lifecycle-stage" onclick="showLifecycleInfo('running')">
+                        <span>running</span>
+                    </div>
+                    <span class="lifecycle-arrow">→</span>
+                    <div class="lifecycle-stage" onclick="showLifecycleInfo('success')">
+                        <span>success</span>
+                    </div>
+                </div>
+                <div id="lifecycleInfo" class="highlight-box" style="margin-top: 20px; display: none;">
+                    <h4 id="lifecycleTitle"></h4>
+                    <p id="lifecycleDesc"></p>
+                </div>
+            </div>
+
+            <h3>Task States</h3>
+            <div class="task-status">
+                <div class="status-item"><span class="status-dot pending"></span> No Status</div>
+                <div class="status-item"><span class="status-dot" style="background: #9f7aea;"></span> Scheduled</div>
+                <div class="status-item"><span class="status-dot" style="background: #718096;"></span> Queued</div>
+                <div class="status-item"><span class="status-dot running"></span> Running</div>
+                <div class="status-item"><span class="status-dot success"></span> Success</div>
+                <div class="status-item"><span class="status-dot failed"></span> Failed</div>
+                <div class="status-item"><span class="status-dot" style="background: #ed8936;"></span> Up for Retry</div>
+                <div class="status-item"><span class="status-dot" style="background: #f6e05e;"></span> Skipped</div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>What is an Operator?</h2>
+            <p>An <strong>Operator</strong> is a template for a predefined task. It defines what actually gets done when a task runs. Airflow provides many built-in operators, and you can create custom ones.</p>
+            
+            <div class="warning-box">
+                <strong>Important:</strong> Operators should be idempotent - running the same task multiple times should produce the same result. This ensures reliability when retrying failed tasks.
+            </div>
+
+            <h3>Common Operators</h3>
+            <div class="operator-grid">
+                <div class="operator-card" onclick="showOperatorDetails('bash')">
+                    <div class="operator-icon">💻</div>
+                    <h4>BashOperator</h4>
+                    <p>Execute bash commands or scripts</p>
+                </div>
+                <div class="operator-card" onclick="showOperatorDetails('python')">
+                    <div class="operator-icon">🐍</div>
+                    <h4>PythonOperator</h4>
+                    <p>Execute Python functions</p>
+                </div>
+                <div class="operator-card" onclick="showOperatorDetails('email')">
+                    <div class="operator-icon">📧</div>
+                    <h4>EmailOperator</h4>
+                    <p>Send email notifications</p>
+                </div>
+                <div class="operator-card" onclick="showOperatorDetails('dummy')">
+                    <div class="operator-icon">⭕</div>
+                    <h4>EmptyOperator</h4>
+                    <p>Placeholder task (does nothing)</p>
+                </div>
+                <div class="operator-card" onclick="showOperatorDetails('branch')">
+                    <div class="operator-icon">🔀</div>
+                    <h4>BranchPythonOperator</h4>
+                    <p>Conditional branching logic</p>
+                </div>
+                <div class="operator-card" onclick="showOperatorDetails('sql')">
+                    <div class="operator-icon">🗄️</div>
+                    <h4>SQLOperator</h4>
+                    <p>Execute SQL queries</p>
+                </div>
+            </div>
+
+            <div id="operatorDetails" class="code-block" style="display: none;">
+                <pre id="operatorCode"></pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Task Dependencies</h2>
+            <p>Dependencies define the order in which tasks execute. Airflow provides multiple ways to set dependencies.</p>
+            
+            <div class="tabs">
+                <button class="tab-btn active" onclick="showDepTab('bitshift')">Bitshift Operators</button>
+                <button class="tab-btn" onclick="showDepTab('methods')">Set Methods</button>
+                <button class="tab-btn" onclick="showDepTab('chain')">Chain Function</button>
+            </div>
+            
+            <div id="bitshift" class="tab-content active">
+                <h3>Using >> and << Operators (Recommended)</h3>
+                <div class="code-block">
+<pre>
+<span class="comment"># Sequential dependency</span>
+task_a >> task_b >> task_c
+<span class="comment"># task_a runs first, then task_b, then task_c</span>
+
+<span class="comment"># Multiple upstream tasks</span>
+[task_a, task_b] >> task_c
+<span class="comment"># Both task_a and task_b must complete before task_c</span>
+
+<span class="comment"># Multiple downstream tasks</span>
+task_a >> [task_b, task_c]
+<span class="comment"># task_a runs first, then task_b and task_c run in parallel</span>
+
+<span class="comment"># Complex dependencies</span>
+task_a >> task_b >> task_d
+task_a >> task_c >> task_d
+<span class="comment"># task_a → task_b ↘</span>
+<span class="comment">#                   → task_d</span>
+<span class="comment"># task_a → task_c ↗</span>
+</pre>
+                </div>
+            </div>
+            
+            <div id="methods" class="tab-content">
+                <h3>Using set_upstream() and set_downstream()</h3>
+                <div class="code-block">
+<pre>
+<span class="comment"># Set downstream (task_b runs after task_a)</span>
+task_a.set_downstream(task_b)
+
+<span class="comment"># Set upstream (task_a runs before task_b)</span>
+task_b.set_upstream(task_a)
+
+<span class="comment"># Multiple dependencies</span>
+task_c.set_upstream([task_a, task_b])
+</pre>
+                </div>
+            </div>
+            
+            <div id="chain" class="tab-content">
+                <h3>Using chain() Function</h3>
+                <div class="code-block">
+<pre>
+<span class="keyword">from</span> airflow.models.baseoperator <span class="keyword">import</span> chain
+
+<span class="comment"># Simple chain</span>
+chain(task_a, task_b, task_c)
+<span class="comment"># Equivalent to: task_a >> task_b >> task_c</span>
+
+<span class="comment"># Chain with parallel tasks</span>
+chain(task_a, [task_b, task_c], task_d)
+<span class="comment"># task_a → task_b ↘</span>
+<span class="comment">#                   → task_d</span>
+<span class="comment">#        → task_c ↗</span>
+
+<span class="comment"># Cross dependencies</span>
+<span class="keyword">from</span> airflow.models.baseoperator <span class="keyword">import</span> cross_downstream
+cross_downstream([task_a, task_b], [task_c, task_d])
+<span class="comment"># Both task_a and task_b connect to both task_c and task_d</span>
+</pre>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Interactive DAG Builder</h2>
+            <p>Click the buttons to simulate a DAG execution and see how tasks progress through their lifecycle.</p>
+            
+            <div class="interactive-dag">
+                <div class="dag-controls">
+                    <button class="btn" onclick="runInteractiveDAG()">▶ Run DAG</button>
+                    <button class="btn btn-secondary" onclick="resetInteractiveDAG()">↺ Reset</button>
+                </div>
+                
+                <div class="dag-visualization" id="interactiveDAG">
+                    <div class="dag-node" id="int-extract">Extract</div>
+                    <span class="dag-arrow">→</span>
+                    <div class="dag-node" id="int-validate">Validate</div>
+                    <span class="dag-arrow">→</span>
+                    <div class="dag-node" id="int-transform">Transform</div>
+                    <span class="dag-arrow">→</span>
+                    <div class="dag-node" id="int-load">Load</div>
+                    <span class="dag-arrow">→</span>
+                    <div class="dag-node" id="int-notify">Notify</div>
+                </div>
+                
+                <div id="dagLog" style="margin-top: 20px; font-family: monospace; background: #1a202c; color: #68d391; padding: 15px; border-radius: 10px; max-height: 200px; overflow-y: auto;">
+                    <div>Waiting to start...</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Complete DAG Example</h2>
+            <p>Here's a complete, working DAG that demonstrates all the concepts we've covered:</p>
+            
+            <div class="code-block">
+                <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+<pre>
+<span class="string">"""
+Complete Example: ETL Pipeline DAG
+This DAG demonstrates core Airflow concepts including:
+- DAG definition with parameters
+- Multiple operator types
+- Task dependencies
+- Default arguments
+"""</span>
+
+<span class="keyword">from</span> datetime <span class="keyword">import</span> datetime, timedelta
+<span class="keyword">from</span> airflow <span class="keyword">import</span> DAG
+<span class="keyword">from</span> airflow.operators.bash <span class="keyword">import</span> BashOperator
+<span class="keyword">from</span> airflow.operators.python <span class="keyword">import</span> PythonOperator
+<span class="keyword">from</span> airflow.operators.empty <span class="keyword">import</span> EmptyOperator
+
+
+<span class="comment"># Python functions for tasks</span>
+<span class="keyword">def</span> <span class="function">extract_data</span>(**context):
+    <span class="string">"""Extract data from source."""</span>
+    print(<span class="string">"Extracting data..."</span>)
+    data = {<span class="string">'records'</span>: 100, <span class="string">'source'</span>: <span class="string">'database'</span>}
+    <span class="keyword">return</span> data
+
+
+<span class="keyword">def</span> <span class="function">transform_data</span>(**context):
+    <span class="string">"""Transform the extracted data."""</span>
+    <span class="comment"># Get data from previous task using XCom</span>
+    ti = context[<span class="string">'ti'</span>]
+    data = ti.xcom_pull(task_ids=<span class="string">'extract'</span>)
+    print(f<span class="string">"Transforming {data['records']} records..."</span>)
+    <span class="keyword">return</span> {<span class="string">'transformed_records'</span>: data[<span class="string">'records'</span>]}
+
+
+<span class="keyword">def</span> <span class="function">load_data</span>(**context):
+    <span class="string">"""Load data to destination."""</span>
+    ti = context[<span class="string">'ti'</span>]
+    data = ti.xcom_pull(task_ids=<span class="string">'transform'</span>)
+    print(f<span class="string">"Loading {data['transformed_records']} records..."</span>)
+    <span class="keyword">return</span> <span class="string">"Load complete"</span>
+
+
+<span class="comment"># Default arguments</span>
+default_args = {
+    <span class="string">'owner'</span>: <span class="string">'data_engineering'</span>,
+    <span class="string">'depends_on_past'</span>: <span class="keyword">False</span>,
+    <span class="string">'email'</span>: [<span class="string">'alerts@company.com'</span>],
+    <span class="string">'email_on_failure'</span>: <span class="keyword">True</span>,
+    <span class="string">'email_on_retry'</span>: <span class="keyword">False</span>,
+    <span class="string">'retries'</span>: 2,
+    <span class="string">'retry_delay'</span>: timedelta(minutes=5),
+}
+
+<span class="comment"># Define the DAG</span>
+<span class="keyword">with</span> DAG(
+    dag_id=<span class="string">'etl_pipeline_example'</span>,
+    default_args=default_args,
+    description=<span class="string">'A complete ETL pipeline example'</span>,
+    schedule_interval=<span class="string">'0 6 * * *'</span>,  <span class="comment"># Run at 6 AM daily</span>
+    start_date=datetime(2024, 1, 1),
+    catchup=<span class="keyword">False</span>,
+    tags=[<span class="string">'etl'</span>, <span class="string">'example'</span>, <span class="string">'production'</span>],
+) <span class="keyword">as</span> dag:
+
+    <span class="comment"># Start task (placeholder)</span>
+    start = EmptyOperator(task_id=<span class="string">'start'</span>)
+
+    <span class="comment"># Extract task</span>
+    extract = PythonOperator(
+        task_id=<span class="string">'extract'</span>,
+        python_callable=extract_data,
+    )
+
+    <span class="comment"># Validate task (using Bash)</span>
+    validate = BashOperator(
+        task_id=<span class="string">'validate'</span>,
+        bash_command=<span class="string">'echo "Validating data..." && sleep 2'</span>,
+    )
+
+    <span class="comment"># Transform task</span>
+    transform = PythonOperator(
+        task_id=<span class="string">'transform'</span>,
+        python_callable=transform_data,
+    )
+
+    <span class="comment"># Load task</span>
+    load = PythonOperator(
+        task_id=<span class="string">'load'</span>,
+        python_callable=load_data,
+    )
+
+    <span class="comment"># End task (placeholder)</span>
+    end = EmptyOperator(task_id=<span class="string">'end'</span>)
+
+    <span class="comment"># Define dependencies</span>
+    start >> extract >> validate >> transform >> load >> end
+</pre>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Knowledge Check</h2>
+            
+            <div class="quiz-container" id="quiz1">
+                <div class="quiz-question">1. What does DAG stand for?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">A) Data Analysis Graph</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz1')">B) Directed Acyclic Graph</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">C) Dynamic Automated Graph</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz1')">D) Data Aggregation Gateway</div>
+                </div>
+                <div class="quiz-feedback" id="quiz1-feedback"></div>
+            </div>
+            
+            <div class="quiz-container" id="quiz2">
+                <div class="quiz-question">2. Which operator would you use to execute a Python function?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">A) BashOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz2')">B) PythonOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">C) EmptyOperator</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz2')">D) SQLOperator</div>
+                </div>
+                <div class="quiz-feedback" id="quiz2-feedback"></div>
+            </div>
+            
+            <div class="quiz-container" id="quiz3">
+                <div class="quiz-question">3. What does the >> operator do in Airflow?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">A) Compares two tasks</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">B) Runs tasks in parallel</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true, 'quiz3')">C) Sets downstream dependency (task order)</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false, 'quiz3')">D) Deletes a task</div>
+                </div>
+                <div class="quiz-feedback" id="quiz3-feedback"></div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Key Takeaways</h2>
+            <div class="highlight-box">
+                <ul style="margin-left: 20px;">
+                    <li><strong>DAG:</strong> A collection of tasks with defined dependencies - the workflow definition</li>
+                    <li><strong>Task:</strong> A unit of work, created by instantiating an operator</li>
+                    <li><strong>Operator:</strong> A template that defines what a task does</li>
+                    <li><strong>Dependencies:</strong> Use >> and << to define task execution order</li>
+                    <li><strong>Task Instance:</strong> A specific run of a task for a particular date</li>
+                    <li><strong>Idempotency:</strong> Tasks should produce the same result when run multiple times</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Next Steps</h2>
+            <p>Now that you understand DAGs, Tasks, and Operators, you're ready to dive deeper into the various operators available in Airflow. In the next module, we'll explore operators in detail.</p>
+            
+            <div class="nav-buttons">
+                <a href="../01-introduction-to-airflow/index.html" class="btn btn-secondary">← Previous: Introduction</a>
+                <a href="../03-operators-deep-dive/index.html" class="btn">Next: Operators Deep Dive →</a>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course | <a href="../index.html">Back to Course Home</a></p>
+        </footer>
+    </div>
+
+    <script>
+        // Copy code functionality
+        function copyCode(btn) {
+            const codeBlock = btn.parentElement.querySelector('pre');
+            navigator.clipboard.writeText(codeBlock.textContent);
+            btn.textContent = 'Copied!';
+            setTimeout(() => btn.textContent = 'Copy', 2000);
+        }
+        
+        // Lifecycle info
+        const lifecycleInfo = {
+            none: {
+                title: 'No Status',
+                desc: 'The task has not been queued yet. It exists in the DAG definition but has not been scheduled for execution.'
+            },
+            scheduled: {
+                title: 'Scheduled',
+                desc: 'The scheduler has determined that the task\'s dependencies are met and it should run. The task is waiting to be picked up by the executor.'
+            },
+            queued: {
+                title: 'Queued',
+                desc: 'The task has been assigned to an executor and is waiting for a worker to pick it up. This is common with CeleryExecutor or KubernetesExecutor.'
+            },
+            running: {
+                title: 'Running',
+                desc: 'The task is currently being executed by a worker. You can view the task logs to see its progress.'
+            },
+            success: {
+                title: 'Success',
+                desc: 'The task completed successfully without errors. Downstream tasks can now be scheduled.'
+            }
+        };
+        
+        function showLifecycleInfo(stage) {
+            const info = lifecycleInfo[stage];
+            document.getElementById('lifecycleTitle').textContent = info.title;
+            document.getElementById('lifecycleDesc').textContent = info.desc;
+            document.getElementById('lifecycleInfo').style.display = 'block';
+            
+            document.querySelectorAll('.lifecycle-stage').forEach(el => el.classList.remove('active'));
+            event.target.closest('.lifecycle-stage').classList.add('active');
+        }
+        
+        // Operator details
+        const operatorExamples = {
+            bash: `# BashOperator Example
+from airflow.operators.bash import BashOperator
+
+task = BashOperator(
+    task_id='run_script',
+    bash_command='python /path/to/script.py',
+    env={'MY_VAR': 'value'},  # Environment variables
+    cwd='/working/directory',  # Working directory
+)`,
+            python: `# PythonOperator Example
+from airflow.operators.python import PythonOperator
+
+def my_function(name, **context):
+    print(f"Hello, {name}!")
+    return "Success"
+
+task = PythonOperator(
+    task_id='python_task',
+    python_callable=my_function,
+    op_kwargs={'name': 'Airflow'},  # Arguments to pass
+)`,
+            email: `# EmailOperator Example
+from airflow.operators.email import EmailOperator
+
+task = EmailOperator(
+    task_id='send_email',
+    to='recipient@example.com',
+    subject='DAG Completed',
+    html_content='<h1>Success!</h1><p>The pipeline finished.</p>',
+)`,
+            dummy: `# EmptyOperator Example (formerly DummyOperator)
+from airflow.operators.empty import EmptyOperator
+
+start = EmptyOperator(task_id='start')
+end = EmptyOperator(task_id='end')
+
+# Use as workflow markers
+start >> [task_a, task_b] >> end`,
+            branch: `# BranchPythonOperator Example
+from airflow.operators.python import BranchPythonOperator
+
+def choose_branch(**context):
+    if context['execution_date'].weekday() < 5:
+        return 'weekday_task'
+    return 'weekend_task'
+
+branch = BranchPythonOperator(
+    task_id='branch',
+    python_callable=choose_branch,
+)`,
+            sql: `# SQLExecuteQueryOperator Example
+from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator
+
+task = SQLExecuteQueryOperator(
+    task_id='run_query',
+    conn_id='my_database',
+    sql='SELECT * FROM users WHERE created_at > {{ ds }}',
+)`
+        };
+        
+        function showOperatorDetails(operator) {
+            document.getElementById('operatorCode').textContent = operatorExamples[operator];
+            document.getElementById('operatorDetails').style.display = 'block';
+        }
+        
+        // Dependency tabs
+        function showDepTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+        
+        // Interactive DAG
+        let dagInterval;
+        
+        function runInteractiveDAG() {
+            resetInteractiveDAG();
+            const tasks = ['int-extract', 'int-validate', 'int-transform', 'int-load', 'int-notify'];
+            const log = document.getElementById('dagLog');
+            let currentTask = 0;
+            
+            log.innerHTML = '<div>[' + new Date().toLocaleTimeString() + '] DAG run started</div>';
+            
+            dagInterval = setInterval(() => {
+                if (currentTask < tasks.length) {
+                    const taskId = tasks[currentTask];
+                    const taskName = taskId.replace('int-', '');
+                    
+                    // Set running
+                    document.getElementById(taskId).classList.add('running');
+                    log.innerHTML += '<div>[' + new Date().toLocaleTimeString() + '] Task "' + taskName + '" is running...</div>';
+                    
+                    setTimeout(() => {
+                        document.getElementById(taskId).classList.remove('running');
+                        document.getElementById(taskId).classList.add('success');
+                        log.innerHTML += '<div>[' + new Date().toLocaleTimeString() + '] Task "' + taskName + '" completed successfully</div>';
+                        log.scrollTop = log.scrollHeight;
+                    }, 800);
+                    
+                    currentTask++;
+                } else {
+                    clearInterval(dagInterval);
+                    log.innerHTML += '<div>[' + new Date().toLocaleTimeString() + '] DAG run completed successfully!</div>';
+                }
+            }, 1200);
+        }
+        
+        function resetInteractiveDAG() {
+            clearInterval(dagInterval);
+            const tasks = ['int-extract', 'int-validate', 'int-transform', 'int-load', 'int-notify'];
+            tasks.forEach(taskId => {
+                const el = document.getElementById(taskId);
+                el.classList.remove('running', 'success', 'failed');
+            });
+            document.getElementById('dagLog').innerHTML = '<div>Waiting to start...</div>';
+        }
+        
+        // Quiz functionality
+        function checkAnswer(element, isCorrect, quizId) {
+            const options = element.parentElement.querySelectorAll('.quiz-option');
+            options.forEach(opt => opt.style.pointerEvents = 'none');
+            
+            if (isCorrect) {
+                element.classList.add('correct');
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.onclick.toString().includes('true')) {
+                        opt.classList.add('correct');
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>

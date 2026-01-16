@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apache Airflow: Zero to Hero Course</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #017cee 0%, #00c7b7 100%);
+            min-height: 100vh;
+        }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        header {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+        .logo {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        h1 { 
+            color: #017cee; 
+            font-size: 3rem; 
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #017cee 0%, #00c7b7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .subtitle { color: #718096; font-size: 1.4rem; margin-bottom: 20px; }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        .stat {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #017cee;
+        }
+        .stat-label { color: #718096; }
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+        h2 { 
+            color: #2d3748; 
+            font-size: 2rem; 
+            margin-bottom: 30px; 
+            text-align: center;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #017cee;
+        }
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+        .module-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border-left: 5px solid;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+        }
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        }
+        .module-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .module-number {
+            background: linear-gradient(135deg, #017cee 0%, #00c7b7 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        .module-card p {
+            color: #718096;
+            font-size: 0.95rem;
+            margin-left: 45px;
+        }
+        .module-card.beginner { border-color: #10b981; }
+        .module-card.intermediate { border-color: #f59e0b; }
+        .module-card.advanced { border-color: #ef4444; }
+        .level-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            margin-left: auto;
+        }
+        .level-badge.beginner { background: #d1fae5; color: #059669; }
+        .level-badge.intermediate { background: #fef3c7; color: #d97706; }
+        .level-badge.advanced { background: #fee2e2; color: #dc2626; }
+        .learning-path {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+        .learning-path h3 {
+            color: #017cee;
+            margin-bottom: 15px;
+        }
+        .path-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+        }
+        .path-step {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        .path-arrow {
+            color: #017cee;
+            font-size: 1.5rem;
+        }
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: white;
+        }
+        footer a { color: white; }
+        .start-btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #017cee 0%, #00c7b7 100%);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            text-decoration: none;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+        .start-btn:hover {
+            transform: translateY(-3px);
+        }
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .stats { gap: 20px; }
+            .path-arrow { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">🚀</div>
+            <h1>Apache Airflow: Zero to Hero</h1>
+            <p class="subtitle">Master workflow orchestration with this comprehensive 20-module course</p>
+            
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-number">20</div>
+                    <div class="stat-label">Modules</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">60+</div>
+                    <div class="stat-label">Exercises</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">40+</div>
+                    <div class="stat-label">Examples</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-number">100%</div>
+                    <div class="stat-label">Hands-on</div>
+                </div>
+            </div>
+            
+            <a href="01-introduction/index.html" class="start-btn">Start Learning</a>
+        </header>
+
+        <section class="section">
+            <div class="learning-path">
+                <h3>Recommended Learning Path</h3>
+                <div class="path-steps">
+                    <span class="path-step">Basics (1-3)</span>
+                    <span class="path-arrow">→</span>
+                    <span class="path-step">Core Concepts (4-9)</span>
+                    <span class="path-arrow">→</span>
+                    <span class="path-step">Advanced (10-14)</span>
+                    <span class="path-arrow">→</span>
+                    <span class="path-step">Production (15-20)</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Course Modules</h2>
+            
+            <div class="modules-grid">
+                <a href="01-introduction/index.html" class="module-card beginner">
+                    <h3>
+                        <span class="module-number">1</span>
+                        Introduction to Airflow
+                        <span class="level-badge beginner">Beginner</span>
+                    </h3>
+                    <p>What is Airflow, architecture, installation, and first DAG</p>
+                </a>
+
+                <a href="02-core-concepts/index.html" class="module-card beginner">
+                    <h3>
+                        <span class="module-number">2</span>
+                        Core Concepts
+                        <span class="level-badge beginner">Beginner</span>
+                    </h3>
+                    <p>DAGs, Tasks, Operators - the building blocks</p>
+                </a>
+
+                <a href="03-operators-deep-dive/index.html" class="module-card beginner">
+                    <h3>
+                        <span class="module-number">3</span>
+                        Operators Deep Dive
+                        <span class="level-badge beginner">Beginner</span>
+                    </h3>
+                    <p>PythonOperator, BashOperator, and more</p>
+                </a>
+
+                <a href="04-task-dependencies/index.html" class="module-card beginner">
+                    <h3>
+                        <span class="module-number">4</span>
+                        Task Dependencies
+                        <span class="level-badge beginner">Beginner</span>
+                    </h3>
+                    <p>Upstream, downstream, and trigger rules</p>
+                </a>
+
+                <a href="05-scheduling-and-triggers/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">5</span>
+                        Scheduling & Triggers
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Cron expressions, timetables, data intervals</p>
+                </a>
+
+                <a href="06-xcoms/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">6</span>
+                        XComs
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Cross-task communication and data sharing</p>
+                </a>
+
+                <a href="07-variables-connections-hooks/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">7</span>
+                        Variables & Connections
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Configuration management and hooks</p>
+                </a>
+
+                <a href="08-sensors/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">8</span>
+                        Sensors
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Wait for external conditions and triggers</p>
+                </a>
+
+                <a href="09-taskflow-api/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">9</span>
+                        TaskFlow API
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Modern Python decorators approach</p>
+                </a>
+
+                <a href="10-dynamic-dags/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">10</span>
+                        Dynamic DAGs
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>DAG factory patterns and generation</p>
+                </a>
+
+                <a href="11-branching/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">11</span>
+                        Branching
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Conditional logic and workflow paths</p>
+                </a>
+
+                <a href="12-subdags-taskgroups/index.html" class="module-card intermediate">
+                    <h3>
+                        <span class="module-number">12</span>
+                        TaskGroups
+                        <span class="level-badge intermediate">Intermediate</span>
+                    </h3>
+                    <p>Organize complex workflows visually</p>
+                </a>
+
+                <a href="13-executors/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">13</span>
+                        Executors
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Local, Celery, and Kubernetes executors</p>
+                </a>
+
+                <a href="14-configuration/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">14</span>
+                        Configuration
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Best practices and production settings</p>
+                </a>
+
+                <a href="15-testing/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">15</span>
+                        Testing & Debugging
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Unit tests, validation, and debugging</p>
+                </a>
+
+                <a href="16-security/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">16</span>
+                        Security
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>RBAC, encryption, and secrets management</p>
+                </a>
+
+                <a href="17-monitoring/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">17</span>
+                        Monitoring & Alerting
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Callbacks, SLAs, and metrics</p>
+                </a>
+
+                <a href="18-rest-api/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">18</span>
+                        REST API
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Programmatic access to Airflow</p>
+                </a>
+
+                <a href="19-datasets/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">19</span>
+                        Datasets
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Data-aware scheduling (Airflow 2.4+)</p>
+                </a>
+
+                <a href="20-advanced-patterns/index.html" class="module-card advanced">
+                    <h3>
+                        <span class="module-number">20</span>
+                        Advanced Patterns
+                        <span class="level-badge advanced">Advanced</span>
+                    </h3>
+                    <p>Real-world projects and production patterns</p>
+                </a>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>What You'll Learn</h2>
+            <div class="learning-path">
+                <ul style="margin-left: 20px; line-height: 2;">
+                    <li>Build and deploy production-ready data pipelines</li>
+                    <li>Master the TaskFlow API and modern Airflow features</li>
+                    <li>Implement data-aware scheduling with Datasets</li>
+                    <li>Configure executors for scalable deployments</li>
+                    <li>Set up monitoring, alerting, and security</li>
+                    <li>Apply best practices for enterprise environments</li>
+                </ul>
+            </div>
+        </section>
+
+        <footer>
+            <p>Apache Airflow Learning Course</p>
+            <p>Created for comprehensive Airflow mastery</p>
+            <p style="margin-top: 10px;">
+                <a href="https://airflow.apache.org/docs/" target="_blank">Official Airflow Docs</a> |
+                <a href="https://github.com/apache/airflow" target="_blank">Airflow GitHub</a>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
